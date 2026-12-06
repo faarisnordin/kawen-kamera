@@ -987,7 +987,10 @@ const CONFIG = {
       if (off) a.pause(); else { ducked = false; play(); }
     });
     // first tap anywhere starts it (the doors' "Buka Pintu" tap counts)
-    const first = () => { removeEventListener('pointerdown', first, true); btn.classList.remove('hidden'); play(); };
+    const first = e => {
+      if (document.getElementById('gate')?.contains(e.target)) return;   // the doors start the song themselves
+      removeEventListener('pointerdown', first, true); btn.classList.remove('hidden'); play();
+    };
     addEventListener('pointerdown', first, true);
     document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else if (started) play(); });
     return {
@@ -1016,9 +1019,12 @@ const CONFIG = {
       gate.querySelector('.door.right').addEventListener('animationend', done, {once: true});
       setTimeout(done, 3500);
     };
-    // open on the very first touch (same moment the music starts), click kept for mouse/keyboard
-    gate.addEventListener('pointerdown', open);
-    gate.addEventListener('click', open);
+    // ONE tap does both: doors open first, then the song starts (same tap, so phones allow the sound).
+    // touchstart for iPhone, pointerdown/click for everything else; whichever comes first wins.
+    const openAndPlay = e => { if (e.type === 'click' && opened) return; const first = !opened; open(); if (first) { try { Music.play(); } catch {} } };
+    gate.addEventListener('touchstart', openAndPlay, {passive: true});
+    gate.addEventListener('pointerdown', openAndPlay);
+    gate.addEventListener('click', openAndPlay);
     addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(); }, {once: true});
   })();
 
