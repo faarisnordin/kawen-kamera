@@ -253,7 +253,7 @@ const CONFIG = {
   .door{position:absolute;top:0;bottom:0;width:50.5%;
     background:url(pucuk-rebung-down.svg) left top/30px auto repeat-x,url(pucuk-rebung.svg) left bottom/30px auto repeat-x,
       url(songket-tile.svg) center/38px,radial-gradient(120% 80% at 50% 50%,#3d4e93,#26325f);
-    box-shadow:inset 0 0 60px rgba(10,14,40,.55);transition:transform 1.6s cubic-bezier(.6,.05,.25,1);will-change:transform;backface-visibility:hidden}
+    box-shadow:inset 0 0 60px rgba(10,14,40,.55);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
   .door.left{left:0;transform-origin:left center}
   .door.right{right:0;transform-origin:right center}
   .door::before{content:'';position:absolute;inset:48px 16px;border:2px solid var(--gold);border-radius:6px;
@@ -282,9 +282,12 @@ const CONFIG = {
   .g-hint{margin-top:12px;font:400 9px/1 'Tenor Sans',sans-serif;letter-spacing:.24em;color:rgba(251,243,220,.6);text-transform:uppercase}
   #gate.open{cursor:default;pointer-events:none}
   #gate.open .gate-in{opacity:0;transform:scale(.96)}
-  #gate.open .door.left{transform:rotateY(-108deg)}
-  #gate.open .door.right{transform:rotateY(108deg)}
-  @media (prefers-reduced-motion:reduce){.door{transition:opacity .6s}#gate.open .door{transform:none;opacity:0}.bintang{animation:none}}
+  /* keyframe animations (not transitions) so the swing always plays, also on iPhone with Reduce Motion */
+  #gate.open .door.left{animation:doorL 1.6s cubic-bezier(.6,.05,.25,1) .05s both}
+  #gate.open .door.right{animation:doorR 1.6s cubic-bezier(.6,.05,.25,1) .05s both}
+  @keyframes doorL{from{transform:perspective(1400px) rotateY(0)}to{transform:perspective(1400px) rotateY(-108deg)}}
+  @keyframes doorR{from{transform:perspective(1400px) rotateY(0)}to{transform:perspective(1400px) rotateY(108deg)}}
+  @media (prefers-reduced-motion:reduce){.bintang{animation:none}}
   .demo{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--amber);color:#2b1a08;text-align:center;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.12em;padding:5px 10px}
 </style>
 </head>
@@ -1008,8 +1011,13 @@ const CONFIG = {
       try { sessionStorage.setItem('kk_gate', '1'); } catch {}
       navigator.vibrate?.(20);
       gate.classList.add('open'); document.documentElement.classList.remove('gated');
-      setTimeout(() => gate.remove(), 1700);
+      // remove only after the swing has really finished (fallback in case the event never comes)
+      const done = () => gate.remove();
+      gate.querySelector('.door.right').addEventListener('animationend', done, {once: true});
+      setTimeout(done, 3500);
     };
+    // open on the very first touch (same moment the music starts), click kept for mouse/keyboard
+    gate.addEventListener('pointerdown', open);
     gate.addEventListener('click', open);
     addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(); }, {once: true});
   })();
