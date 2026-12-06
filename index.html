@@ -312,11 +312,18 @@ const CONFIG = {
   <div class="door right"><i class="knob"></i></div>
   <div class="gate-in">
     <svg class="bintang" viewBox="0 0 100 100" aria-hidden="true">
-      <g fill="none" stroke="#e9c46a" stroke-width="2.2">
-        <rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/>
-        <circle cx="50" cy="50" r="17"/>
+      <!-- bunga cengkih: four petals, small leaves between them -->
+      <g transform="translate(50 50)">
+        <g fill="#e9c46a">
+          <path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z"/><path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z" transform="rotate(90)"/>
+          <path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z" transform="rotate(180)"/><path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z" transform="rotate(270)"/>
+        </g>
+        <g fill="#2c396f"><path d="M0-12C-3-16-3-24 0-30C3-24 3-16 0-12Z"/><path d="M0-12C-3-16-3-24 0-30C3-24 3-16 0-12Z" transform="rotate(90)"/>
+          <path d="M0-12C-3-16-3-24 0-30C3-24 3-16 0-12Z" transform="rotate(180)"/><path d="M0-12C-3-16-3-24 0-30C3-24 3-16 0-12Z" transform="rotate(270)"/></g>
+        <g fill="#c9a24f"><path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z" transform="rotate(0)"/><path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z" transform="rotate(90)"/>
+          <path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z" transform="rotate(180)"/><path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z" transform="rotate(270)"/></g>
+        <circle r="7" fill="#e9c46a"/><circle r="3" fill="#2c396f"/>
       </g>
-      <circle cx="50" cy="50" r="10" fill="#e9c46a"/><circle cx="50" cy="50" r="4.5" fill="#2c396f"/>
     </svg>
     <div class="g-salam">Assalamualaikum</div>
     <div class="g-k">Selamat datang ke</div>
@@ -351,7 +358,13 @@ const CONFIG = {
       <path d="M18 400V150A132 132 0 0 1 282 150V400" fill="none" stroke="url(#caGold)" stroke-width="2"/>
       <path d="M27 400V152A123 123 0 0 1 273 152V400" fill="none" stroke="#e9c46a" stroke-width=".8" opacity=".55"/>
       <!-- star at the top of the arch -->
-      <g transform="translate(150 46)" stroke="#e9c46a" fill="none" stroke-width="1.4"><rect x="-9" y="-9" width="18" height="18"/><rect x="-9" y="-9" width="18" height="18" transform="rotate(45)"/><circle r="3" fill="#e9c46a"/></g>
+      <g transform="translate(150 46) scale(.32)">
+        <g fill="#e9c46a"><path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z"/><path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z" transform="rotate(90)"/>
+          <path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z" transform="rotate(180)"/><path d="M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z" transform="rotate(270)"/></g>
+        <g fill="#c9a24f"><path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z"/><path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z" transform="rotate(90)"/>
+          <path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z" transform="rotate(180)"/><path d="M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z" transform="rotate(270)"/></g>
+        <circle r="7" fill="#e9c46a"/><circle r="3" fill="#2e3b74"/>
+      </g>
       <!-- floral wreath (turns very slowly) -->
       <g class="ca-wreath">
         <g fill="#c9cfa0" opacity=".9">
@@ -854,7 +867,16 @@ const CONFIG = {
           g.font = "76px 'Pinyon Script'"; g.fillText(NAMES, W / 2, 132);
           g.font = "18px 'Tenor Sans'"; g.fillStyle = '#fbf3dc'; spaced(g, 'MAJLIS RISIK & TUNANG', W / 2, FOOT + 62, 5);
           g.fillStyle = '#e9c46a'; g.font = "600 34px 'Cormorant Garamond'"; spaced(g, DATE_DOT, W / 2, FOOT + 110, 4);
-          g.save(); g.translate(W / 2, FOOT + 150); g.strokeStyle = '#e9c46a'; g.lineWidth = 2; g.strokeRect(-12, -12, 24, 24); g.rotate(Math.PI / 4); g.strokeRect(-12, -12, 24, 24); g.restore();
+          // bunga cengkih motif: four petals + small leaves
+          g.save(); g.translate(W / 2, FOOT + 150); g.scale(.5, .5);
+          for (let k = 0; k < 4; k++) {
+            g.fillStyle = '#e9c46a'; g.fill(new Path2D('M0-6C-9-14-9-30 0-40C9-30 9-14 0-6Z'));
+            g.fillStyle = '#c9a24f'; g.fill(new Path2D('M5-5C10-14 18-18 24-18C24-12 20-4 11-1Z'));
+            g.rotate(Math.PI / 2);
+          }
+          g.fillStyle = '#e9c46a'; g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#26325f'; g.beginPath(); g.arc(0, 0, 3, 0, Math.PI * 2); g.fill(); g.restore();
+          g.fillStyle = '#e9c46a';
           g.fillRect(W / 2 - 150, FOOT + 149, 120, 1.5); g.fillRect(W / 2 + 30, FOOT + 149, 120, 1.5);
         }},
       floral: {label: 'BUNGA', icon: '✿', swatch: 'linear-gradient(135deg,#fdf3d2,#c8d0f0)', fg: '#3a4a8a',
