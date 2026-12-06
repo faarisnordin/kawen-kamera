@@ -93,9 +93,9 @@ const CONFIG = {
   .ca-orbit{transform-box:view-box;transform-origin:150px 168px;animation:caTurn 14s linear infinite reverse}
   @keyframes caTurn{to{transform:rotate(360deg)}}
   /* garland of flowers around the arch */
-  .cover-wrap{position:relative;width:min(250px,64vw);margin:18px 0 6px}
+  .cover-wrap{position:relative;width:min(240px,60vw);margin:38px 0 10px}
   .cover-wrap .cover{width:100%}
-  .garland{position:absolute;left:-10%;top:-7.5%;width:120%;height:115%;overflow:visible;pointer-events:none;z-index:2}
+  .garland{position:absolute;left:-20%;top:-15%;width:140%;height:130%;overflow:visible;pointer-events:none;z-index:2}
   .gl{transform-box:fill-box;transform-origin:center;animation:gSway 3.4s ease-in-out infinite alternate}
   @keyframes gSway{from{transform:rotate(-9deg) scale(.96)}to{transform:rotate(9deg) scale(1.04)}}
   @media (prefers-reduced-motion:reduce){.ca-orbit,.gl{animation:none}}
@@ -351,14 +351,15 @@ const CONFIG = {
   <div class="kicker" id="evName"></div>
   <div class="cover-wrap">
   <!-- flower garland around the arch (flowers are placed along the arch by script) -->
-  <svg class="garland" id="garland" viewBox="-30 -30 360 460" aria-hidden="true">
+  <svg class="garland" id="garland" viewBox="-60 -60 420 520" aria-hidden="true">
     <defs>
       <path id="gLeaf" d="M0 0C6-8 18-10 27-5C18 3 7 4 0 0Z" fill="#b9c09a"/>
       <g id="gFlB"><g fill="#98a6de"><ellipse rx="5" ry="9" cy="-8"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(72)"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(144)"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(216)"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(288)"/></g><circle r="4.4" fill="#f2cf5b"/><circle r="2" fill="#e0ae3a"/></g>
       <g id="gFlY"><g fill="#f4d572"><ellipse rx="5" ry="9" cy="-8"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(72)"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(144)"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(216)"/><ellipse rx="5" ry="9" cy="-8" transform="rotate(288)"/></g><circle r="4.4" fill="#5265aa"/><circle r="2" fill="#3a4a8a"/></g>
       <g id="gBud"><ellipse rx="4" ry="6.5" fill="#f9e3a2"/><path d="M-4 3Q0 9 4 3" fill="#b9c09a"/></g>
     </defs>
-    <path id="archPath" d="M0 400V150A150 150 0 0 1 300 150V400" fill="none"/>
+    <!-- track just outside the arch (arch edge + 28) -->
+    <path id="archPath" d="M-28 400V150A178 178 0 0 1 328 150V400" fill="none"/>
   </svg>
   <div class="cover" id="cover">
     <svg class="cover-art" viewBox="0 0 300 400" aria-hidden="true">
@@ -582,28 +583,33 @@ const CONFIG = {
   $('#names').textContent = C.couple;
   $('#caMono').textContent = initials;
 
-  // garland: a vine along the arch with flowers, buds and leaves that gently sway
+  // flowers OUTSIDE the arch, travelling round it (bottom-left → over the top → bottom-right), each one spinning
   (() => {
     const svg = $('#garland'); if (!svg) return;
     const NS = 'http://www.w3.org/2000/svg', path = svg.querySelector('#archPath'), L = path.getTotalLength();
     const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
-    svg.appendChild(mk('path', {d: path.getAttribute('d'), fill: 'none', stroke: '#b9c09a', 'stroke-width': 2.4, 'stroke-linecap': 'round'}));
-    const step = 24;
-    for (let s = 10, k = 0; s < L - 6; s += step, k++) {
-      const p = path.getPointAtLength(s), q = path.getPointAtLength(Math.min(L, s + 1));
-      const ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
-      const outer = mk('g', {transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`});
-      const inner = mk('g', {class: 'gl', style: `animation-delay:${(-k * .43).toFixed(2)}s`});
-      if (k % 2) {                                   // pair of leaves
-        inner.appendChild(mk('use', {href: '#gLeaf', transform: `rotate(${(ang - 35).toFixed(0)})`}));
-        inner.appendChild(mk('use', {href: '#gLeaf', transform: `rotate(${(ang + 145).toFixed(0)}) scale(.85)`}));
-      } else if (k % 6 === 4) {                      // a little bud now and then
-        inner.appendChild(mk('use', {href: '#gBud', transform: `rotate(${(ang + 90).toFixed(0)})`}));
-      } else {                                       // flower, alternating blueberry / banana
-        inner.appendChild(mk('use', {href: (k / 2) % 2 ? '#gFlY' : '#gFlB', transform: `rotate(${(k * 23) % 72}) scale(${k % 8 === 0 ? 1.15 : .92})`}));
-      }
-      outer.appendChild(inner); svg.appendChild(outer);
-    }
+    const KINDS = ['#gFlB', '#gLeaf', '#gFlY', '#gBud', '#gFlB', '#gLeaf', '#gFlY', '#gLeaf'];
+    const N = 16, LAP = 26000;                                   // 16 items, one lap every 26 s
+    const items = Array.from({length: N}, (_, k) => {
+      const g = mk('g', {}), u = mk('use', {href: KINDS[k % KINDS.length]});
+      g.appendChild(u); svg.appendChild(g);
+      return {g, u, leaf: KINDS[k % KINDS.length] === '#gLeaf', size: k % 4 === 0 ? 1.1 : .85 + (k % 3) * .08};
+    });
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const place = t => {
+      items.forEach((it, k) => {
+        const f = ((k / N) + t / LAP) % 1, s = f * L, p = path.getPointAtLength(s);
+        const fade = Math.min(1, f / .05, (1 - f) / .05);         // fade in/out at the two bottom ends
+        const spin = it.leaf ? Math.sin(t / 700 + k) * 25 + (f * 360) : (t / 18 + k * 40) % 360;
+        it.g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+        it.u.setAttribute('transform', `rotate(${spin.toFixed(1)}) scale(${it.size.toFixed(2)})`);
+        it.g.setAttribute('opacity', fade.toFixed(2));
+      });
+    };
+    if (still) { place(0); return; }
+    const t0 = performance.now();
+    const loop = now => { if (!document.hidden && $('#welcome').classList.contains('on')) place(now - t0); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
   })();
   $('#howShots').textContent = `${C.shotsPerGuest} KEPING`;
   $('#camBrand').textContent = `${initials} · ${C.dateText.replace(/(\d+)\.(\d+)\.\d\d(\d\d)/, '$1.$2.$3')}`;
