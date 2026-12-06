@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="none">
+  <!-- Soft banana watercolour wash on textured paper -->
+  <defs>
+    <filter id="wc" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .25  0 0 0 .09 0"/>
+    </filter>
+  </defs>
+  <rect width="400" height="800" fill="#fefaec"/>
+  <g filter="url(#wc)">
+    <ellipse cx="70" cy="120" rx="190" ry="150" fill="#f8e7a8" opacity=".38"/>
+    <ellipse cx="300" cy="300" rx="140" ry="110" fill="#f6e2a0" opacity=".22"/>
+    <ellipse cx="110" cy="520" rx="200" ry="120" fill="#f7e5a4" opacity=".26"/>
+    <ellipse cx="340" cy="700" rx="180" ry="160" fill="#f3dc92" opacity=".34"/>
+    <ellipse cx="220" cy="420" rx="90" ry="60" fill="#dfe3f4" opacity=".35"/>
+    <ellipse cx="60" cy="760" rx="120" ry="70" fill="#e3e6f5" opacity=".26"/>
+  </g>
+  <rect width="400" height="800" filter="url(#grain)"/>
+</svg>

@@ -8,21 +8,21 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#e9e2dc;font:500 16px/1.5 'Cormorant Garamond',serif;color:#3b3530;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 16px}
+  body{margin:0;background:#fdf8e7;font:500 16px/1.5 'Cormorant Garamond',serif;color:#2e3046;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 16px}
   .tip{font:400 11px/1.6 'Tenor Sans',sans-serif;letter-spacing:.12em;color:#6e6b57;text-align:center;max-width:420px}
-  .tip button{margin-top:8px;font:inherit;letter-spacing:.2em;border:0;border-radius:999px;padding:10px 18px;background:#a8708a;color:#fff;cursor:pointer}
+  .tip button{margin-top:8px;font:inherit;letter-spacing:.2em;border:0;border-radius:999px;padding:10px 18px;background:#5265aa;color:#fff;cursor:pointer}
   /* A6 card (105 x 148 mm) */
-  .card{width:105mm;height:148mm;background:#fffdfb;border-radius:4mm;padding:9mm 8mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
-    box-shadow:0 10px 30px rgba(0,0,0,.15);border:.6mm solid #ecd9d0;position:relative}
-  .card::before{content:'';position:absolute;inset:3mm;border:.3mm solid #d8b996;border-radius:2.5mm;pointer-events:none}
+  .card{width:105mm;height:148mm;background:#fffdf6;border-radius:4mm;padding:9mm 8mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);border:.6mm solid #efe2b4;position:relative}
+  .card::before{content:'';position:absolute;inset:3mm;border:.3mm solid #ecd07a;border-radius:2.5mm;pointer-events:none}
   .k{font:400 7.5pt/1.4 'Tenor Sans',sans-serif;letter-spacing:.3em;color:#8b8775}
-  .names{font:400 30pt/1 'Pinyon Script',cursive;color:#6b4a2b;margin:2mm 0}
-  .lead{font:600 13pt/1.25 'Cormorant Garamond',serif;color:#3b3530}
-  .lead em{color:#8d5a72}
-  #qr{padding:3mm;background:#fff;border-radius:2mm;border:.3mm solid #ecd9d0}
+  .names{font:400 30pt/1 'Pinyon Script',cursive;color:#2f3b72;margin:2mm 0}
+  .lead{font:600 13pt/1.25 'Cormorant Garamond',serif;color:#2e3046}
+  .lead em{color:#3a4a8a}
+  #qr{padding:3mm;background:#fff;border-radius:2mm;border:.3mm solid #efe2b4}
   #qr img,#qr canvas{display:block;width:44mm!important;height:44mm!important}
   .steps{display:flex;gap:3mm;justify-content:center}
-  .steps span{font:400 6.5pt/1 'Tenor Sans',sans-serif;letter-spacing:.15em;color:#8b8775;border:.3mm solid #ecd9d0;border-radius:99px;padding:1.6mm 2.4mm}
+  .steps span{font:400 6.5pt/1 'Tenor Sans',sans-serif;letter-spacing:.15em;color:#8b8775;border:.3mm solid #efe2b4;border-radius:99px;padding:1.6mm 2.4mm}
   @media print{body{background:none;padding:0}.tip{display:none}.card{box-shadow:none}@page{size:A6;margin:0}}
 </style>
 </head>
@@ -42,7 +42,7 @@
 </div>
 <script>
   const url = location.href.replace(/qr\.html.*$/, '');
-  new QRCode(document.getElementById('qr'), {text: url, width: 512, height: 512, colorDark: '#3b3530', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M});
+  new QRCode(document.getElementById('qr'), {text: url, width: 512, height: 512, colorDark: '#2e3046', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M});
 </script>
 </body>
 </html>

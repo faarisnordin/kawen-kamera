@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 300">
+  <!-- Watercolour flowers for the top-left corner (blueberry + banana) -->
+  <defs>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".5"/>
+    </filter>
+    <radialGradient id="blu" cx="0" cy="0" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c8d0f0"/><stop offset=".55" stop-color="#98a6de"/><stop offset="1" stop-color="#6f80c6"/>
+    </radialGradient>
+    <radialGradient id="ban" cx="0" cy="0" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#f6dc84"/><stop offset="1" stop-color="#ecc45a"/>
+    </radialGradient>
+    <path id="p" d="M0 -3C-11 -12-12-30 0-40C12-30 11-12 0-3Z"/>
+    <path id="v" d="M0 -6V-30" stroke="#fff" stroke-opacity=".5" stroke-width="1.1" fill="none"/>
+    <g id="petals">
+      <use xlink:href="#p"/><use xlink:href="#p" transform="rotate(60)"/><use xlink:href="#p" transform="rotate(120)"/>
+      <use xlink:href="#p" transform="rotate(180)"/><use xlink:href="#p" transform="rotate(240)"/><use xlink:href="#p" transform="rotate(300)"/>
+    </g>
+    <g id="veins">
+      <use xlink:href="#v"/><use xlink:href="#v" transform="rotate(60)"/><use xlink:href="#v" transform="rotate(120)"/>
+      <use xlink:href="#v" transform="rotate(180)"/><use xlink:href="#v" transform="rotate(240)"/><use xlink:href="#v" transform="rotate(300)"/>
+    </g>
+    <g id="fBlue"><use xlink:href="#petals" fill="url(#blu)" opacity=".8"/><use xlink:href="#veins"/>
+      <circle r="7" fill="#f2cf5b"/><circle r="3.5" fill="#e0ae3a"/></g>
+    <g id="fBan"><use xlink:href="#petals" fill="url(#ban)" opacity=".85"/><use xlink:href="#veins"/>
+      <circle r="7" fill="#7d8ccc"/><circle r="3.5" fill="#5466a8"/></g>
+    <path id="leaf" d="M0 0C6-8 18-10 28-6C20 2 8 4 0 0Z" fill="#b9c09a" opacity=".75"/>
+  </defs>
+  <g filter="url(#soft)" opacity=".72">
+    <!-- stems -->
+    <path d="M-10 175C40 150 70 120 82 92M-10 60C60 55 140 40 190 28M10 -10C30 40 60 70 120 150" stroke="#b9c09a" stroke-width="2" fill="none" opacity=".8"/>
+    <!-- leaves -->
+    <use xlink:href="#leaf" transform="translate(30 150) rotate(-40)"/>
+    <use xlink:href="#leaf" transform="translate(52 138) rotate(160) scale(.8)"/>
+    <use xlink:href="#leaf" transform="translate(120 46) rotate(-20)"/>
+    <use xlink:href="#leaf" transform="translate(150 40) rotate(150) scale(.9)"/>
+    <use xlink:href="#leaf" transform="translate(60 70) rotate(40) scale(.8)"/>
+    <use xlink:href="#leaf" transform="translate(90 115) rotate(-80) scale(.9)"/>
+    <use xlink:href="#leaf" transform="translate(16 18) rotate(70) scale(.7)"/>
+    <!-- flowers -->
+    <use xlink:href="#fBlue" transform="translate(82 92) rotate(12) scale(1.05)"/>
+    <use xlink:href="#fBan" transform="translate(192 28) rotate(-8) scale(.8)"/>
+    <use xlink:href="#fBan" transform="translate(16 182) rotate(20) scale(.62)"/>
+    <use xlink:href="#fBlue" transform="translate(122 152) rotate(30) scale(.42)"/>
+    <!-- buds -->
+    <ellipse cx="236" cy="16" rx="6" ry="9" transform="rotate(50 236 16)" fill="#98a6de" opacity=".75"/>
+    <ellipse cx="38" cy="222" rx="5" ry="8" transform="rotate(-20 38 222)" fill="#f2d377" opacity=".85"/>
+  </g>
+</svg>
