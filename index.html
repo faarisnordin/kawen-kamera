@@ -87,6 +87,19 @@ const CONFIG = {
     background:linear-gradient(160deg,var(--blush),var(--tan));display:grid;place-items:center;border:6px solid var(--paper)}
   .cover img{width:100%;height:100%;object-fit:cover}
   .cover .mono{font:400 64px/1 'Pinyon Script',cursive;color:var(--paper);text-shadow:0 2px 10px rgba(58,74,110,.3)}
+  #cover{border:0;background:#2e3b74;box-shadow:0 0 0 5px var(--paper),0 0 0 6.5px var(--tan),0 18px 40px rgba(35,45,92,.3)}
+  .cover-art{width:100%;height:100%;display:block}
+  .ca-wreath{transform-box:view-box;transform-origin:150px 168px;animation:caTurn 80s linear infinite}
+  @keyframes caTurn{to{transform:rotate(360deg)}}
+  .ca-cam{animation:caBob 4s ease-in-out infinite}
+  .ca-cam{transform-box:fill-box;transform-origin:center}
+  @keyframes caBob{50%{transform:translateY(-6px) rotate(-2deg)}}
+  .ca-flash{opacity:0;animation:caFlash 4s ease-out infinite}
+  @keyframes caFlash{0%,72%{opacity:0}76%{opacity:1}90%,100%{opacity:0}}
+  .tw{animation:caTw 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .tw.t2{animation-delay:-.8s}.tw.t3{animation-delay:-1.6s}.tw.t4{animation-delay:-2.3s}
+  @keyframes caTw{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.ca-wreath,.ca-cam,.tw{animation:none}}
   .names{font:400 clamp(44px,12vw,58px)/1.05 'Pinyon Script',cursive;color:var(--brown);margin:4px 0 0}
   .tagline{font:500 20px/1.35 'Cormorant Garamond',serif;color:var(--ink);max-width:320px;margin:0 auto}
   .tagline em{color:var(--mauve-dk)}
@@ -321,7 +334,63 @@ const CONFIG = {
 <!-- 1. Welcome -->
 <section class="screen on" id="welcome">
   <div class="kicker" id="evName"></div>
-  <div class="cover" id="cover"><span class="mono" id="mono"></span></div>
+  <div class="cover" id="cover">
+    <svg class="cover-art" viewBox="0 0 300 400" aria-hidden="true">
+      <defs>
+        <radialGradient id="caBg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#4659a6"/><stop offset=".6" stop-color="#2e3b74"/><stop offset="1" stop-color="#1f2850"/></radialGradient>
+        <pattern id="caSk" width="34" height="34" patternUnits="userSpaceOnUse"><image href="songket-tile.svg" width="34" height="34"/></pattern>
+        <linearGradient id="caGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc84"/><stop offset=".5" stop-color="#e9c46a"/><stop offset="1" stop-color="#b8913c"/></linearGradient>
+        <path id="caLeaf" d="M0 0C5-7 15-8 22-4C15 2 6 3 0 0Z"/>
+        <g id="caFlB"><g fill="#a9b6ea"><ellipse rx="4" ry="8" cy="-7"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(72)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(144)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(216)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(288)"/></g><circle r="3.6" fill="#f2cf5b"/></g>
+        <g id="caFlY"><g fill="#f6dc84"><ellipse rx="4" ry="8" cy="-7"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(72)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(144)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(216)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(288)"/></g><circle r="3.6" fill="#5265aa"/></g>
+        <path id="caSpark" d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z"/>
+      </defs>
+      <rect width="300" height="400" fill="url(#caBg)"/>
+      <rect width="300" height="400" fill="url(#caSk)" opacity=".55"/>
+      <!-- gold arch lines -->
+      <path d="M18 400V150A132 132 0 0 1 282 150V400" fill="none" stroke="url(#caGold)" stroke-width="2"/>
+      <path d="M27 400V152A123 123 0 0 1 273 152V400" fill="none" stroke="#e9c46a" stroke-width=".8" opacity=".55"/>
+      <!-- star at the top of the arch -->
+      <g transform="translate(150 46)" stroke="#e9c46a" fill="none" stroke-width="1.4"><rect x="-9" y="-9" width="18" height="18"/><rect x="-9" y="-9" width="18" height="18" transform="rotate(45)"/><circle r="3" fill="#e9c46a"/></g>
+      <!-- floral wreath (turns very slowly) -->
+      <g class="ca-wreath">
+        <g fill="#c9cfa0" opacity=".9">
+          <use href="#caLeaf" transform="rotate(0 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(24 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(48 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(72 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(96 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(120 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(144 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(168 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(192 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(216 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(240 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(264 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(288 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(312 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(336 150 168) translate(150 102) rotate(10)"/>
+        </g>
+        <circle cx="150" cy="168" r="64" fill="none" stroke="#e9c46a" stroke-width=".8" opacity=".6"/>
+        <use href="#caFlB" transform="rotate(-40 150 168) translate(150 104)"/><use href="#caFlY" transform="rotate(30 150 168) translate(150 104) scale(.85)"/>
+        <use href="#caFlB" transform="rotate(110 150 168) translate(150 104) scale(.8)"/><use href="#caFlY" transform="rotate(165 150 168) translate(150 104)"/>
+        <use href="#caFlB" transform="rotate(225 150 168) translate(150 104) scale(.9)"/><use href="#caFlY" transform="rotate(285 150 168) translate(150 104) scale(.8)"/>
+      </g>
+      <!-- monogram -->
+      <text x="150" y="186" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="50" fill="url(#caGold)" id="caMono">N&amp;F</text>
+      <text x="150" y="262" text-anchor="middle" font-family="Tenor Sans, sans-serif" font-size="9" letter-spacing="3" fill="#fbf3dc" opacity=".9">TUNANG · 26.12.2026</text>
+      <!-- little disposable camera -->
+      <g transform="translate(150 316)"><g class="ca-cam">
+        <rect x="-62" y="-30" width="124" height="66" rx="12" fill="#f2cf5b"/>
+        <path d="M-62 10H62V24A12 12 0 0 1 50 36H-50A12 12 0 0 1-62 24Z" fill="#e9b949"/>
+        <rect x="-50" y="-41" width="40" height="13" rx="4" fill="#f2cf5b"/>
+        <rect x="-56" y="-22" width="26" height="16" rx="3" fill="#fffdf6"/><rect x="-53" y="-19" width="20" height="10" rx="2" fill="#dfe6fb"/>
+        <rect x="36" y="-22" width="18" height="11" rx="2" fill="#232d5c"/>
+        <circle r="22" fill="#2c396f"/><circle r="16" fill="#3d4e93" stroke="#e9c46a" stroke-width="2"/><circle r="8" fill="#1c2349"/><circle cx="-4" cy="-4" r="3" fill="#fff" opacity=".7"/>
+        <text x="40" y="26" text-anchor="middle" font-family="VT323, monospace" font-size="11" fill="#d35400">26.12.26</text>
+        <g class="ca-flash" transform="translate(-43 -14)"><use href="#caSpark" fill="#fff" transform="scale(2.4)"/></g></g>
+      </g>
+      <!-- twinkles -->
+      <g fill="#f6dc84">
+        <use href="#caSpark" class="tw" transform="translate(62 96) scale(.9)"/><use href="#caSpark" class="tw t2" transform="translate(244 112)"/>
+        <use href="#caSpark" class="tw t3" transform="translate(52 250) scale(.7)"/><use href="#caSpark" class="tw t4" transform="translate(250 262) scale(.8)"/>
+        <use href="#caSpark" class="tw t2" transform="translate(84 364) scale(.6)" fill="#fff"/><use href="#caSpark" class="tw t3" transform="translate(222 372) scale(.7)" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
   <h1 class="names" id="names"></h1>
   <p class="tagline">Setiap tetamu ialah <em>jurugambar</em> kami hari ini.</p>
   <div class="how"><span>IMBAS</span><span id="howShots">20 KEPING</span><span>SATU GALERI</span></div>
@@ -470,7 +539,7 @@ const CONFIG = {
   /* ---------- fill in names / settings ---------- */
   $('#evName').textContent = `${C.event} · ${C.dateText}`;
   $('#names').textContent = C.couple;
-  $('#mono').textContent = initials;
+  $('#caMono').textContent = initials;
   $('#howShots').textContent = `${C.shotsPerGuest} KEPING`;
   $('#camBrand').textContent = `${initials} · ${C.dateText.replace(/(\d+)\.(\d+)\.\d\d(\d\d)/, '$1.$2.$3')}`;
   $('#tapeLabel').textContent = `ucapan utk ${C.couple} ♥`;
