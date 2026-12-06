@@ -14,7 +14,7 @@
    6. Upload the updated index.html to GitHub. Done!
 
    WHERE THINGS GO:
-   - A Drive folder "Kawen Kamera" is created next to this sheet with two subfolders:
+   - A Drive folder "Kawen Kamera" is created in your Drive with two subfolders:
        "Gambar Tetamu"  → every photo (shared as "anyone with the link can view" so the gallery can show it)
        "Ucapan Suara"   → every voice wish (PRIVATE — only you can open them)
    - Every upload is logged as a row in the "Log" tab of this sheet.
@@ -24,6 +24,9 @@
    → Version: "New version" → Deploy (the URL stays the same).
    ===================================================================== */
 
+// Leave '' when the script is opened from the sheet (Extensions → Apps Script).
+// For a standalone script, paste the sheet's ID (the long part of its URL between /d/ and /edit).
+const SHEET_ID = '';
 const SHEET_NAME = 'Log';
 const HEADERS = ['Masa', 'Nama', 'Jenis', 'Fail', 'FileId', 'Papar'];
 const ROOT_FOLDER = 'Kawen Kamera';
@@ -31,7 +34,7 @@ const MAX_BYTES = 12 * 1024 * 1024;          // 12 MB per upload
 const ALLOWED = /^(image\/(jpeg|png|webp)|audio\/(webm|mp4|mpeg|ogg|aac|x-m4a))/;
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
