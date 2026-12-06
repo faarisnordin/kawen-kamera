@@ -17,7 +17,7 @@ Guests scan the QR code on their table, enter their name, and get **20 shots**. 
 
 ## Managing on the day
 
-- Photos go to Google Drive → `Kawen Kamera/Gambar Tetamu`.
+- Photos go to the Google Drive folder set in `PHOTO_FOLDER_ID` in the script (now **Gambar Majlis Nana & Faris** in My Drive). You can rename or move that folder freely.
 - Voice wishes go to `Kawen Kamera/Ucapan Suara`. This folder is private, so only you can open the files.
 - Every upload is logged in the sheet's **Log** tab. To hide a photo from the gallery, type `TIDAK` in its **Papar** column.
 - Each phone keeps its own shot count. The count is stored on that phone.

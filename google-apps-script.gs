@@ -15,7 +15,7 @@
 
    WHERE THINGS GO:
    - A Drive folder "Kawen Kamera" is created in your Drive with two subfolders:
-       "Gambar Tetamu"  → every photo (shared as "anyone with the link can view" so the gallery can show it)
+       "Gambar Tetamu"  → every photo, unless PHOTO_FOLDER_ID below points to your own folder (shared as "anyone with the link can view" so the gallery can show it)
        "Ucapan Suara"   → every voice wish (PRIVATE — only you can open them)
    - Every upload is logged as a row in the "Log" tab of this sheet.
    - To HIDE a photo from the gallery, type TIDAK in its "Papar" column.
@@ -27,6 +27,9 @@
 // Leave '' when the script is opened from the sheet (Extensions → Apps Script).
 // For a standalone script, paste the sheet's ID (the long part of its URL between /d/ and /edit).
 const SHEET_ID = '';
+// Drive folder for guest PHOTOS (the long part of the folder's URL after /folders/).
+// Using the ID means you can rename or move the folder freely. Leave '' to use "Kawen Kamera/Gambar Tetamu".
+const PHOTO_FOLDER_ID = '1LTp7xmlo7Ce2ylXyj_OLPWurvKjqjXft';
 const SHEET_NAME = 'Log';
 const HEADERS = ['Masa', 'Nama', 'Jenis', 'Fail', 'FileId', 'Papar'];
 const ROOT_FOLDER = 'Kawen Kamera';
@@ -81,8 +84,10 @@ function doPost(e) {
                  'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/aac': 'aac', 'audio/x-m4a': 'm4a'}[mime] || 'bin';
     const fileName = stamp + ' - ' + name.replace(/[\\/:*?"|]/g, '') + '.' + ext;
 
-    const file = folder_(kind === 'photo' ? 'Gambar Tetamu' : 'Ucapan Suara')
-      .createFile(Utilities.newBlob(bytes, mime, fileName));
+    const dest = kind === 'photo'
+      ? (PHOTO_FOLDER_ID ? DriveApp.getFolderById(PHOTO_FOLDER_ID) : folder_('Gambar Tetamu'))
+      : folder_('Ucapan Suara');
+    const file = dest.createFile(Utilities.newBlob(bytes, mime, fileName));
     file.setDescription('Daripada: ' + name);
     if (kind === 'photo') file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
