@@ -135,6 +135,25 @@ const CONFIG = {
   @keyframes develop{0%{filter:brightness(2.2) sepia(1) blur(3px)}100%{filter:none}}
   .last .st{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 sans-serif;color:#fff;background:var(--soft)}
   .last .st.ok{background:#5f8a5a} .last .st.wait{background:var(--amber)}
+  /* the photo box doubles as the Photobooth shortcut */
+  .last{overflow:visible}
+  .last img{border-radius:8px}
+  .last .pb-ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--mauve-dk);pointer-events:none}
+  .last .pb-ic svg{width:26px;height:26px}
+  .last img ~ .pb-ic{inset:auto;left:-7px;bottom:-7px;width:24px;height:24px;border-radius:50%;background:var(--mauve);color:#fff;box-shadow:0 0 0 2px #fff}
+  .last img ~ .pb-ic svg{width:14px;height:14px}
+  .last-wrap{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .last-wrap small{font:400 8px/1 'Tenor Sans',sans-serif;letter-spacing:.16em;color:var(--mauve-dk)}
+
+  /* background music toggle */
+  .music-btn{position:fixed;bottom:calc(14px + var(--safe-b));right:12px;z-index:70;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.85);cursor:pointer;
+    display:grid;place-items:center;color:var(--mauve-dk);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 14px rgba(58,74,138,.15);
+    -webkit-tap-highlight-color:transparent}
+  body:has(nav:not(.hidden)) .music-btn{bottom:calc(var(--nav-h) + 12px + var(--safe-b))}
+  .music-btn svg{width:18px;height:18px}
+  .music-btn.on svg{animation:beat 1.6s ease-in-out infinite}
+  @keyframes beat{50%{transform:scale(1.12)}}
+  .music-btn:not(.on)::after{content:'';position:absolute;width:24px;height:2px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
   .cam-note{margin-top:14px;text-align:center;color:var(--soft);font-size:15px;max-width:360px}
   .queue{margin-top:6px;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.15em;color:var(--mauve-dk);text-align:center;min-height:14px}
   .empty-roll{position:absolute;inset:0;background:rgba(20,18,17,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#efe6dd;border-radius:16px}
@@ -189,7 +208,7 @@ const CONFIG = {
 
   /* ---------- bottom nav ---------- */
   nav{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(255,253,246,.94);
-    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--blush);display:grid;grid-template-columns:repeat(5,1fr)}
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--blush);display:grid;grid-template-columns:repeat(4,1fr)}
   nav button.mid{position:relative;color:var(--mauve-dk)}
   nav button.mid .bub{width:54px;height:54px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;color:#fff;
     background:radial-gradient(circle at 35% 30%,#8fa0e0,var(--mauve-dk));box-shadow:0 0 0 4px rgba(255,253,246,.95),0 8px 18px rgba(58,74,138,.35);transition:transform .15s}
@@ -328,7 +347,7 @@ const CONFIG = {
       </div>
     </div>
     <div class="cam-controls">
-      <button class="last" id="lastBtn" aria-label="Gambar terakhir"></button>
+      <div class="last-wrap"><button class="last" id="lastBtn" aria-label="Photobooth"></button><small>PHOTOBOOTH</small></div>
       <button class="shutter" id="shutter" aria-label="Ambil gambar"></button>
       <button class="icon-btn" id="flipBtn" aria-label="Tukar kamera">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13.5a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2M9.5 17v-2h2"/></svg>
@@ -406,10 +425,13 @@ const CONFIG = {
   <div class="done-msg hidden" id="voiceDone">Ucapan anda telah dihantar. Terima kasih! ♡</div>
 </section>
 
+<!-- background music: "Keabadian Cinta" piano cover. Browsers only allow sound after a tap, so it starts when the doors open. -->
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button class="music-btn hidden" id="musicBtn" aria-label="Muzik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+
 <nav id="nav" class="hidden">
   <button data-go="camera" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg>Kamera</button>
   <button data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Galeri</button>
-  <button data-go="booth" class="mid"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="2.5" width="10" height="19" rx="1.5"/><rect x="9" y="5" width="6" height="4" rx=".6"/><rect x="9" y="10" width="6" height="4" rx=".6"/><rect x="9" y="15" width="6" height="4" rx=".6"/></svg></span>Photobooth</button>
   <button data-go="salam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Salam</button>
   <button data-go="ucapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ucapan</button>
 </nav>
@@ -462,6 +484,7 @@ const CONFIG = {
     if (id === 'camera') startCamera(); else stopCamera();
     if (id === 'gallery') loadGallery();
     if (id === 'booth') Booth.open();
+    if (id !== 'ucapan' && typeof Music !== 'undefined') Music.duck(false);   // song comes back after leaving the voice page
     history.replaceState(null, '', id === 'welcome' ? location.pathname : '#' + id);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -570,12 +593,14 @@ const CONFIG = {
     if (DEMO) { showLast(null, 'ok'); toast('Disimpan (mod demo)'); return; }
     pump();
   });
+  const PB_ICON = '<span class="pb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="1.5"/><rect x="9" y="5" width="6" height="4" rx=".6"/><rect x="9" y="10" width="6" height="4" rx=".6"/><rect x="9" y="15" width="6" height="4" rx=".6"/></svg></span>';
+  $('#lastBtn').innerHTML = PB_ICON;
   function showLast(url, state) {
     const b = $('#lastBtn');
-    if (url) b.innerHTML = `<img src="${url}" alt=""><span class="st"></span>`;
+    if (url) b.innerHTML = `<img src="${url}" alt=""><span class="st"></span>${PB_ICON}`;
     const st = b.querySelector('.st'); if (st) { st.className = 'st ' + state; st.textContent = state === 'ok' ? '✓' : '…'; }
   }
-  $('#lastBtn').addEventListener('click', () => { const im = $('#lastBtn img'); if (im) openLightbox({full: im.src, name: guest(), time: new Date().toISOString()}, true); });
+  $('#lastBtn').addEventListener('click', () => go('booth'));
 
   let actx;
   function clickSound() {
@@ -891,6 +916,7 @@ const CONFIG = {
   }
   async function startRec() {
     if (!window.MediaRecorder) { toast('Telefon ini tidak menyokong rakaman suara dalam pelayar.'); return; }
+    Music.duck(true);                                  // no background song inside the voice wish
     try {
       const s = await navigator.mediaDevices.getUserMedia({audio: true});
       const mime = pickMime();
@@ -912,7 +938,7 @@ const CONFIG = {
   }
   function stopRec() { if (rec && rec.state !== 'inactive') rec.stop(); }
   const pb = $('#playback');
-  function togglePlay() { if (pb.paused) { pb.play(); recUI('play'); } else { pb.pause(); recUI('ready'); } }
+  function togglePlay() { if (pb.paused) { Music.duck(true); pb.play(); recUI('play'); } else { pb.pause(); recUI('ready'); } }
   pb.onended = () => recUI('ready');
   async function sendVoice() {
     if (!voiceBlob) return;
@@ -943,6 +969,28 @@ const CONFIG = {
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cas.addEventListener(ev, cancel));
     cas.addEventListener('contextmenu', e => e.preventDefault());
+  })();
+
+  /* ---------- background music ---------- */
+  const Music = (() => {
+    const a = $('#bgm'), btn = $('#musicBtn'); a.volume = .55;
+    let off = store.get('mute', false), ducked = false, started = false;
+    const paint = () => btn.classList.toggle('on', !a.paused);
+    const play = () => { if (off || ducked) return; a.play().then(() => { started = true; btn.classList.remove('hidden'); paint(); }).catch(() => {}); };
+    a.addEventListener('play', paint); a.addEventListener('pause', paint);
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      off = !a.paused; store.set('mute', off);
+      if (off) a.pause(); else { ducked = false; play(); }
+    });
+    // first tap anywhere starts it (the doors' "Buka Pintu" tap counts)
+    const first = () => { removeEventListener('pointerdown', first, true); btn.classList.remove('hidden'); play(); };
+    addEventListener('pointerdown', first, true);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else if (started) play(); });
+    return {
+      play,
+      duck(on) { if (on) { if (!ducked) { ducked = true; a.pause(); } } else if (ducked) { ducked = false; play(); } }
+    };
   })();
 
   /* ---------- entrance doors: once per visit, not when returning to a page (e.g. back from rakaman) ---------- */
