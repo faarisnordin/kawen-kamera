@@ -1,0 +1,115 @@
+/* =====================================================================
+   KAWEN KAMERA — storage for guest photos & voice wishes (Google Drive + Sheet)
+   ---------------------------------------------------------------------
+   SETUP (one time, about 5 minutes) — same steps as the RSVP script:
+   1. sheets.google.com → new blank spreadsheet, name it e.g. "Kamera Majlis Nana & Faris".
+   2. Menu: Extensions → Apps Script.
+   3. Delete everything in Code.gs, paste THIS WHOLE FILE, click 💾 Save.
+   4. Deploy → New deployment → ⚙ "Web app"
+        - Execute as:      Me
+        - Who has access:  Anyone
+      Deploy → Authorize access → your Google account
+      → (if "Google hasn't verified this app": Advanced → Go to … (unsafe)) → Allow.
+   5. Copy the "Web app URL" (ends with /exec) → paste into index.html → CONFIG → scriptUrl.
+   6. Upload the updated index.html to GitHub. Done!
+
+   WHERE THINGS GO:
+   - A Drive folder "Kawen Kamera" is created next to this sheet with two subfolders:
+       "Gambar Tetamu"  → every photo (shared as "anyone with the link can view" so the gallery can show it)
+       "Ucapan Suara"   → every voice wish (PRIVATE — only you can open them)
+   - Every upload is logged as a row in the "Log" tab of this sheet.
+   - To HIDE a photo from the gallery, type TIDAK in its "Papar" column.
+
+   If you edit this script later: Deploy → Manage deployments → ✏ Edit
+   → Version: "New version" → Deploy (the URL stays the same).
+   ===================================================================== */
+
+const SHEET_NAME = 'Log';
+const HEADERS = ['Masa', 'Nama', 'Jenis', 'Fail', 'FileId', 'Papar'];
+const ROOT_FOLDER = 'Kawen Kamera';
+const MAX_BYTES = 12 * 1024 * 1024;          // 12 MB per upload
+const ALLOWED = /^(image\/(jpeg|png|webp)|audio\/(webm|mp4|mpeg|ogg|aac|x-m4a))/;
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function folder_(sub) {
+  const props = PropertiesService.getScriptProperties();
+  let rootId = props.getProperty('ROOT_ID'), root;
+  try { root = rootId && DriveApp.getFolderById(rootId); } catch (e) { root = null; }
+  if (!root) {
+    root = DriveApp.createFolder(ROOT_FOLDER);
+    props.setProperty('ROOT_ID', root.getId());
+  }
+  const it = root.getFoldersByName(sub);
+  return it.hasNext() ? it.next() : root.createFolder(sub);
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function clean_(s, n) {
+  return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+}
+
+function doPost(e) {
+  try {
+    const b = JSON.parse(e.postData.contents);
+    const kind = b.kind === 'voice' ? 'voice' : 'photo';
+    const mime = String(b.mime || '').split(';')[0];
+    if (!ALLOWED.test(mime)) return json_({ok: false, error: 'type'});
+    const bytes = Utilities.base64Decode(String(b.data || ''));
+    if (!bytes.length || bytes.length > MAX_BYTES) return json_({ok: false, error: 'size'});
+
+    const name = clean_(b.name, 40) || 'Tetamu';
+    const when = new Date();
+    const stamp = Utilities.formatDate(when, 'Asia/Kuala_Lumpur', 'yyyyMMdd-HHmmss');
+    const ext = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/webm': 'webm', 'audio/mp4': 'm4a',
+                 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/aac': 'aac', 'audio/x-m4a': 'm4a'}[mime] || 'bin';
+    const fileName = stamp + ' - ' + name.replace(/[\\/:*?"|]/g, '') + '.' + ext;
+
+    const file = folder_(kind === 'photo' ? 'Gambar Tetamu' : 'Ucapan Suara')
+      .createFile(Utilities.newBlob(bytes, mime, fileName));
+    file.setDescription('Daripada: ' + name);
+    if (kind === 'photo') file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+    sheet_().appendRow([when, name, kind === 'photo' ? 'Gambar' : 'Suara', fileName, file.getId(), kind === 'photo' ? 'YA' : '']);
+    CacheService.getScriptCache().remove('list');
+    return json_({ok: true, id: file.getId()});
+  } catch (err) {
+    return json_({ok: false, error: String(err)});
+  }
+}
+
+function doGet(e) {
+  if ((e.parameter.action || '') !== 'list') return json_({ok: true, hello: 'Kawen Kamera'});
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('list');
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+
+  const rows = sheet_().getDataRange().getValues().slice(1);
+  const photos = rows
+    .filter(r => r[2] === 'Gambar' && String(r[5]).toUpperCase() !== 'TIDAK' && r[4])
+    .map(r => ({
+      id: r[4],
+      name: r[1],
+      time: new Date(r[0]).toISOString(),
+      thumb: 'https://drive.google.com/thumbnail?id=' + r[4] + '&sz=w600',
+      full: 'https://lh3.googleusercontent.com/d/' + r[4] + '=w1600',
+      download: 'https://drive.google.com/uc?export=download&id=' + r[4]
+    }))
+    .reverse();
+  const out = JSON.stringify({ok: true, photos: photos});
+  if (out.length < 90000) cache.put('list', out, 20);       // 20 s cache keeps it fast when everyone refreshes
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+}

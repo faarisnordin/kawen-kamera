@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf5f2">
+<title>Kamera Majlis · Nana &amp; Faris</title>
+<meta name="description" content="Kamera pakai buang digital untuk tetamu Majlis Risik & Tunang Nana & Faris.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Tenor+Sans&family=VT323&display=swap" rel="stylesheet">
+<script>
+/* ==========================================================================
+   SETTINGS — change these, nothing else needs editing
+   ========================================================================== */
+const CONFIG = {
+  couple: "Nana & Faris",
+  event: "Majlis Risik & Tunang",
+  dateText: "26.12.2026",
+
+  // Optional photo on the welcome page: upload e.g. "cover.jpg" next to index.html and put its name here.
+  coverPhoto: "",
+
+  // How many photos each guest can take (like a roll of film).
+  shotsPerGuest: 20,
+
+  // Google Apps Script "Web app" URL (ends with /exec). See README → "Setup".
+  // Leave "" for DEMO MODE: photos only stay on the phone that took them.
+  scriptUrl: "",
+
+  // Duit salam page. Upload your DuitNow QR image (e.g. "duitnow.png") and fill the details.
+  salam: {
+    qr: "",                 // e.g. "duitnow.png"
+    bank: "",               // e.g. "Maybank"
+    accountName: "",        // e.g. "NUR NADIA BINTI ..."
+    accountNo: ""           // e.g. "1234 5678 9012"
+  },
+
+  voiceMaxSeconds: 60
+};
+</script>
+<style>
+  :root{
+    --paper:#fffdfb; --wash:#fbf5f2; --blush:#ecd9d0; --tan:#d8b996; --mauve:#a8708a; --mauve-dk:#8d5a72;
+    --olive:#6e6b57; --brown:#6b4a2b; --soft:#8b8775; --ink:#3b3530; --body:#262321; --amber:#ff8a1e;
+    --nav-h:64px; --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{min-height:100vh;min-height:100svh;background:var(--wash);color:var(--ink);font:500 17px/1.5 'Cormorant Garamond',Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  button{font:inherit;color:inherit}
+  .kicker{font:400 11px/1.4 'Tenor Sans',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--soft)}
+  .script{font-family:'Pinyon Script',cursive;font-weight:400}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 26px;cursor:pointer;
+    font:400 12px/1 'Tenor Sans',sans-serif;letter-spacing:.22em;text-transform:uppercase;background:var(--mauve);color:#fff;box-shadow:0 8px 20px rgba(141,90,114,.28);
+    transition:transform .12s,background .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .btn:active{transform:scale(.96)}
+  a.btn{text-decoration:none}
+  body.is-demo .screen{padding-top:64px}
+  .btn.ghost{background:transparent;color:var(--mauve-dk);box-shadow:inset 0 0 0 1.5px var(--mauve)}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .hidden{display:none!important}
+
+  /* ---------- screens ---------- */
+  .screen{min-height:100vh;min-height:100svh;padding:28px 18px calc(var(--nav-h) + 28px + var(--safe-b));display:none;flex-direction:column;align-items:center;animation:fadeUp .45s ease}
+  .screen.on{display:flex}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .head{text-align:center;margin:6px 0 20px}
+  .head h2{margin:6px 0 0;font:500 clamp(30px,8vw,40px)/1.1 'Cormorant Garamond',serif;color:var(--brown)}
+  .head p{margin:8px auto 0;max-width:340px;color:var(--soft);font-size:16px}
+
+  /* ---------- welcome ---------- */
+  #welcome{justify-content:center;padding-bottom:40px;text-align:center;gap:16px}
+  .cover{width:min(250px,64vw);aspect-ratio:3/4;border-radius:140px 140px 14px 14px;overflow:hidden;box-shadow:0 16px 36px rgba(107,74,43,.2);
+    background:linear-gradient(160deg,var(--blush),var(--tan));display:grid;place-items:center;border:6px solid var(--paper)}
+  .cover img{width:100%;height:100%;object-fit:cover}
+  .cover .mono{font:400 64px/1 'Pinyon Script',cursive;color:var(--paper);text-shadow:0 2px 10px rgba(107,74,43,.3)}
+  .names{font:400 clamp(44px,12vw,58px)/1.05 'Pinyon Script',cursive;color:var(--brown);margin:4px 0 0}
+  .tagline{font:500 20px/1.35 'Cormorant Garamond',serif;color:var(--ink);max-width:320px;margin:0 auto}
+  .tagline em{color:var(--mauve-dk)}
+  .namebox{width:min(320px,100%);display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .namebox input{width:100%;padding:14px 18px;border-radius:14px;border:1.5px solid var(--blush);background:var(--paper);font:500 18px 'Cormorant Garamond',serif;color:var(--ink);text-align:center;outline:none}
+  .namebox input:focus{border-color:var(--mauve)}
+  .how{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .how span{font:400 10px/1 'Tenor Sans',sans-serif;letter-spacing:.18em;color:var(--soft);padding:8px 10px;border:1px solid var(--blush);border-radius:999px;background:var(--paper)}
+
+  /* ---------- camera (disposable camera body) ---------- */
+  #camera{padding-top:18px}
+  .cam{width:min(400px,100%);background:linear-gradient(170deg,#2f2b29,var(--body));border-radius:28px;padding:16px 16px 20px;box-shadow:0 22px 44px rgba(38,35,33,.35),inset 0 1px 0 rgba(255,255,255,.08);position:relative}
+  .cam-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#d9cfc6}
+  .cam-brand{font:400 10px/1 'Tenor Sans',sans-serif;letter-spacing:.3em}
+  .counter{display:flex;align-items:center;gap:8px;background:#141211;border-radius:8px;padding:4px 10px;box-shadow:inset 0 0 0 1px #3d3835}
+  .counter b{font:400 30px/1 VT323,monospace;color:var(--amber);text-shadow:0 0 8px rgba(255,138,30,.6);min-width:2ch;text-align:right}
+  .counter small{font:400 9px/1.1 'Tenor Sans',sans-serif;letter-spacing:.15em;color:#a39a92}
+  .viewfinder{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#0d0c0b;box-shadow:inset 0 0 0 3px #11100f}
+  .viewfinder video{width:100%;height:100%;object-fit:cover;display:block}
+  .viewfinder video.mirror{transform:scaleX(-1)}
+  .vf-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#d9cfc6;font-size:17px}
+  .vf-corners::after{content:'';position:absolute;inset:14px;pointer-events:none;opacity:.7;--c:rgba(255,255,255,.85);
+    background:linear-gradient(var(--c),var(--c)) left top/26px 2px,linear-gradient(var(--c),var(--c)) left top/2px 26px,
+      linear-gradient(var(--c),var(--c)) right top/26px 2px,linear-gradient(var(--c),var(--c)) right top/2px 26px,
+      linear-gradient(var(--c),var(--c)) left bottom/26px 2px,linear-gradient(var(--c),var(--c)) left bottom/2px 26px,
+      linear-gradient(var(--c),var(--c)) right bottom/26px 2px,linear-gradient(var(--c),var(--c)) right bottom/2px 26px;background-repeat:no-repeat}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .flash.go{animation:flash .45s ease-out}
+  @keyframes flash{0%{opacity:.95}100%{opacity:0}}
+  .cam-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:18px}
+  .shutter{width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#c58aa4,var(--mauve-dk));
+    box-shadow:0 0 0 5px #3a3532,0 0 0 7px #4a4441,0 8px 18px rgba(0,0,0,.4);transition:transform .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .shutter:active{transform:scale(.92)}
+  .shutter[disabled]{filter:grayscale(1) brightness(.6)}
+  .icon-btn{justify-self:center;width:48px;height:48px;border-radius:50%;border:0;background:#3a3532;color:#e8ded5;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .icon-btn svg{width:22px;height:22px}
+  .last{justify-self:center;width:52px;height:52px;border-radius:8px;overflow:hidden;background:#3a3532;position:relative;border:2px solid #f5efe8;cursor:pointer;padding:0}
+  .last img{width:100%;height:100%;object-fit:cover;display:block;animation:develop 2.4s ease-out}
+  @keyframes develop{0%{filter:brightness(2.2) sepia(1) blur(3px)}100%{filter:none}}
+  .last .st{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 sans-serif;color:#fff;background:var(--soft)}
+  .last .st.ok{background:#5f8a5a} .last .st.wait{background:var(--amber)}
+  .cam-note{margin-top:14px;text-align:center;color:var(--soft);font-size:15px;max-width:360px}
+  .queue{margin-top:6px;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.15em;color:var(--mauve-dk);text-align:center;min-height:14px}
+  .empty-roll{position:absolute;inset:0;background:rgba(20,18,17,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#efe6dd;border-radius:16px}
+  .empty-roll .script{font-size:40px;color:#f3d7c8}
+
+  /* ---------- gallery ---------- */
+  .grid{width:min(720px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+  .shot{background:var(--paper);padding:7px 7px 26px;border-radius:4px;box-shadow:0 6px 16px rgba(107,74,43,.15);cursor:pointer;position:relative;border:0;text-align:left;
+    transform:rotate(var(--r,0deg));transition:transform .2s}
+  .shot:active{transform:scale(.97)}
+  .shot img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--blush)}
+  .shot span{position:absolute;left:8px;right:8px;bottom:6px;font:500 14px/1.2 'Cormorant Garamond',serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gal-bar{display:flex;gap:10px;align-items:center;justify-content:center;margin:-6px 0 18px;flex-wrap:wrap}
+  .pill{font:400 10px/1 'Tenor Sans',sans-serif;letter-spacing:.18em;color:var(--mauve-dk);background:var(--paper);border:1px solid var(--blush);border-radius:999px;padding:9px 14px}
+  .gal-empty{color:var(--soft);text-align:center;margin-top:30px;max-width:300px}
+  .lightbox{position:fixed;inset:0;z-index:80;background:rgba(32,28,26,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px 16px calc(20px + var(--safe-b));animation:fadeUp .3s}
+  .lightbox img{max-width:100%;max-height:72vh;border-radius:6px;box-shadow:0 20px 40px rgba(0,0,0,.5);background:#111}
+  .lightbox .meta{color:#efe6dd;text-align:center;font-size:17px}
+  .lightbox .meta small{display:block;font:400 10px/1.6 'Tenor Sans',sans-serif;letter-spacing:.2em;color:#a39a92}
+  .lightbox .row{display:flex;gap:10px}
+  .lightbox .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer}
+
+  /* ---------- salam ---------- */
+  .envelope{width:min(360px,100%);background:var(--paper);border-radius:22px;padding:26px 22px;box-shadow:0 16px 36px rgba(107,74,43,.14);text-align:center;border:1px solid var(--blush)}
+  .qr{width:min(240px,70vw);aspect-ratio:1;margin:6px auto 16px;border-radius:14px;background:var(--wash);display:grid;place-items:center;overflow:hidden;border:1px solid var(--blush)}
+  .qr img{width:100%;height:100%;object-fit:contain}
+  .qr .ph{color:var(--soft);font-size:15px;padding:20px}
+  .acct{display:flex;flex-direction:column;gap:2px;margin:12px 0 18px}
+  .acct b{font:600 22px/1.2 'Cormorant Garamond',serif;letter-spacing:.06em;color:var(--brown)}
+  .acct small{font:400 10px/1.6 'Tenor Sans',sans-serif;letter-spacing:.2em;color:var(--soft);text-transform:uppercase}
+
+  /* ---------- ucapan suara (cassette) ---------- */
+  .cassette{width:min(340px,100%);margin:6px 0 20px}
+  .cassette svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(38,35,33,.3))}
+  .reel{transform-box:fill-box;transform-origin:center}
+  .cassette.spin .reel{animation:spin 1.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .rec-time{font:400 34px/1 VT323,monospace;color:var(--mauve-dk);margin-bottom:14px;letter-spacing:.05em}
+  .rec-time.live{color:#c0392b}
+  .rec-time.live::before{content:'● ';animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .rec-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .done-msg{margin-top:16px;color:#5f8a5a;text-align:center;font-size:18px}
+
+  /* ---------- bottom nav ---------- */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(255,253,251,.94);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--blush);display:grid;grid-template-columns:repeat(4,1fr)}
+  nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--soft);
+    font:400 9px/1 'Tenor Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+  nav button svg{width:22px;height:22px}
+  nav button.on{color:var(--mauve-dk)}
+  nav button.on svg{transform:translateY(-1px)}
+  .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + var(--safe-b));transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;
+    font:400 11px/1.3 'Tenor Sans',sans-serif;letter-spacing:.12em;max-width:calc(100% - 32px);text-align:center;animation:fadeUp .25s}
+  .demo{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--amber);color:#2b1a08;text-align:center;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.12em;padding:5px 10px}
+</style>
+</head>
+<body>
+
+<div class="demo hidden" id="demoBar">MOD DEMO · gambar disimpan dalam telefon ini sahaja (scriptUrl belum diisi)</div>
+
+<!-- 1. Welcome -->
+<section class="screen on" id="welcome">
+  <div class="kicker" id="evName"></div>
+  <div class="cover" id="cover"><span class="mono" id="mono"></span></div>
+  <h1 class="names" id="names"></h1>
+  <p class="tagline">Setiap tetamu ialah <em>jurugambar</em> kami hari ini.</p>
+  <div class="how"><span>IMBAS</span><span id="howShots">20 KEPING</span><span>SATU GALERI</span></div>
+  <form class="namebox" id="nameForm" autocomplete="off">
+    <input id="guestName" maxlength="40" placeholder="Nama anda" required>
+    <button class="btn" type="submit">Mula Ambil Gambar</button>
+  </form>
+  <p class="kicker" style="margin-top:6px">Tiada aplikasi · tiada log masuk</p>
+</section>
+
+<!-- 2. Camera -->
+<section class="screen" id="camera">
+  <div class="cam">
+    <div class="cam-top">
+      <span class="cam-brand" id="camBrand">N&amp;F · 26.12.26</span>
+      <div class="counter"><small>BAKI<br>FILEM</small><b id="left">20</b></div>
+    </div>
+    <div class="viewfinder vf-corners" id="vf">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="vf-msg" id="vfMsg">Membuka kamera…</div>
+      <div class="flash" id="flash"></div>
+      <div class="empty-roll hidden" id="emptyRoll">
+        <div class="script">Filem habis!</div>
+        <div>Terima kasih kerana merakam detik kami. Lihat semua gambar di galeri.</div>
+        <button class="btn" data-go="gallery">Buka Galeri</button>
+      </div>
+    </div>
+    <div class="cam-controls">
+      <button class="last" id="lastBtn" aria-label="Gambar terakhir"></button>
+      <button class="shutter" id="shutter" aria-label="Ambil gambar"></button>
+      <button class="icon-btn" id="flipBtn" aria-label="Tukar kamera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13.5a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2M9.5 17v-2h2"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="queue" id="queueMsg"></div>
+  <p class="cam-note">Setiap gambar keluar macam kamera pakai buang, siap cop tarikh. Ambil elok-elok ya ♡</p>
+</section>
+
+<!-- 3. Gallery -->
+<section class="screen" id="gallery">
+  <div class="head"><div class="kicker">Galeri</div><h2>Detik Bersama</h2><p>Semua gambar daripada tetamu, dalam satu galeri. Tekan gambar untuk muat turun.</p></div>
+  <div class="gal-bar"><span class="pill" id="galCount">0 GAMBAR</span><button class="pill" id="refreshBtn" style="cursor:pointer">MUAT SEMULA ↻</button></div>
+  <div class="grid" id="grid"></div>
+  <p class="gal-empty hidden" id="galEmpty">Belum ada gambar lagi. Jadilah yang pertama! 📸</p>
+</section>
+
+<!-- 4. Salam -->
+<section class="screen" id="salam">
+  <div class="head"><div class="kicker">Sampul Digital</div><h2>Duit Salam</h2><p>Terima kasih atas ingatan anda. Imbas QR atau salin nombor akaun di bawah.</p></div>
+  <div class="envelope">
+    <div class="qr" id="qrBox"></div>
+    <div class="acct" id="acct"></div>
+    <button class="btn ghost" id="copyAcc">Salin No. Akaun</button>
+  </div>
+</section>
+
+<!-- 5. Voice wishes -->
+<section class="screen" id="ucapan">
+  <div class="head"><div class="kicker">Ucapan Suara</div><h2>Rakam Ucapan</h2><p>Tinggalkan ucapan dan doa untuk pasangan. Hanya mereka yang akan mendengarnya.</p></div>
+  <div class="cassette" id="cassette">
+    <svg viewBox="0 0 320 200" aria-hidden="true">
+      <rect x="4" y="4" width="312" height="192" rx="16" fill="#2b2725"/>
+      <rect x="20" y="18" width="280" height="118" rx="8" fill="#f5ead8"/>
+      <rect x="20" y="96" width="280" height="22" fill="#e8834c"/>
+      <text x="36" y="44" font-family="Pinyon Script, cursive" font-size="22" fill="#3b3530" id="tapeLabel">ucapan utk Nana &amp; Faris ♥</text>
+      <rect x="80" y="54" width="160" height="40" rx="20" fill="#2b2725"/>
+      <g class="reel"><circle cx="110" cy="74" r="15" fill="#f5ead8"/><path d="M110 61v6M110 81v6M97 74h6M117 74h6" stroke="#2b2725" stroke-width="3"/></g>
+      <g class="reel"><circle cx="210" cy="74" r="15" fill="#f5ead8"/><path d="M210 61v6M210 81v6M197 74h6M217 74h6" stroke="#2b2725" stroke-width="3"/></g>
+      <rect x="146" y="66" width="28" height="16" rx="3" fill="#4a4441"/>
+      <path d="M60 196l18-44h164l18 44z" fill="#3a3532"/>
+      <circle cx="104" cy="176" r="7" fill="#1d1a18"/><circle cx="216" cy="176" r="7" fill="#1d1a18"/>
+      <circle cx="18" cy="182" r="4" fill="#4a4441"/><circle cx="302" cy="182" r="4" fill="#4a4441"/>
+    </svg>
+  </div>
+  <div class="rec-time" id="recTime">00:00</div>
+  <div class="rec-row" id="recRow"></div>
+  <audio id="playback" class="hidden"></audio>
+  <div class="done-msg hidden" id="voiceDone">Ucapan anda telah dihantar. Terima kasih! ♡</div>
+</section>
+
+<nav id="nav" class="hidden">
+  <button data-go="camera" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg>Kamera</button>
+  <button data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Galeri</button>
+  <button data-go="salam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Salam</button>
+  <button data-go="ucapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ucapan</button>
+</nav>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const C = CONFIG;
+  const DEMO = !C.scriptUrl;
+  const store = {
+    get: (k, d) => { try { const v = localStorage.getItem('kk_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set: (k, v) => { try { localStorage.setItem('kk_' + k, JSON.stringify(v)); } catch {} }
+  };
+  const toast = (msg, ms = 2400) => {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = Object.assign(document.createElement('div'), {className: 'toast', textContent: msg});
+    document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+  };
+  const initials = C.couple.split(/\s*&\s*/).map(s => s.trim()[0] || '').join('&');
+
+  /* ---------- tiny IndexedDB: upload queue (survives bad signal / reloads) + demo gallery ---------- */
+  const db = new Promise((res, rej) => {
+    const r = indexedDB.open('kawen-kamera', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('queue', {keyPath: 'id'}); r.result.createObjectStore('local', {keyPath: 'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const idb = async (store, mode, fn) => { const d = await db; return new Promise((res, rej) => {
+    const tx = d.transaction(store, mode), s = tx.objectStore(store), out = fn(s);
+    tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error);
+  }); };
+
+  /* ---------- fill in names / settings ---------- */
+  $('#evName').textContent = `${C.event} · ${C.dateText}`;
+  $('#names').textContent = C.couple;
+  $('#mono').textContent = initials;
+  $('#howShots').textContent = `${C.shotsPerGuest} KEPING`;
+  $('#camBrand').textContent = `${initials} · ${C.dateText.replace(/(\d+)\.(\d+)\.\d\d(\d\d)/, '$1.$2.$3')}`;
+  $('#tapeLabel').textContent = `ucapan utk ${C.couple} ♥`;
+  if (C.coverPhoto) $('#cover').innerHTML = `<img src="${C.coverPhoto}" alt="${C.couple}">`;
+  if (DEMO) { $('#demoBar').classList.remove('hidden'); document.body.classList.add('is-demo'); }
+  $('#guestName').value = store.get('name', '');
+
+  /* ---------- navigation ---------- */
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+    $('#nav').classList.toggle('hidden', id === 'welcome');
+    scrollTo(0, 0);
+    if (id === 'camera') startCamera(); else stopCamera();
+    if (id === 'gallery') loadGallery();
+    history.replaceState(null, '', id === 'welcome' ? location.pathname : '#' + id);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  $('#nameForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = $('#guestName').value.trim(); if (!n) return;
+    store.set('name', n); go('camera');
+  });
+  const guest = () => store.get('name', 'Tetamu');
+
+  /* ---------- camera ---------- */
+  const video = $('#video');
+  let stream = null, facing = 'environment';
+  const shotsLeft = () => Math.max(0, C.shotsPerGuest - store.get('used', 0));
+  const paintLeft = () => {
+    const n = shotsLeft();
+    $('#left').textContent = String(n).padStart(2, '0');
+    $('#shutter').disabled = n === 0;
+    $('#emptyRoll').classList.toggle('hidden', n > 0);
+  };
+  async function startCamera() {
+    paintLeft();
+    if (stream) return;
+    const msg = $('#vfMsg');
+    msg.classList.remove('hidden'); msg.textContent = 'Membuka kamera…';
+    if (!navigator.mediaDevices?.getUserMedia) { msg.textContent = 'Telefon ini tidak membenarkan kamera dalam pelayar. Cuba buka pautan dalam Chrome atau Safari.'; return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: facing}, width: {ideal: 1920}, height: {ideal: 1440}}});
+      video.srcObject = stream; await video.play().catch(() => {});
+      video.classList.toggle('mirror', facing === 'user');
+      msg.classList.add('hidden');
+    } catch (err) {
+      stream = null;
+      msg.textContent = err && err.name === 'NotAllowedError'
+        ? 'Kamera disekat. Benarkan akses kamera untuk laman ini (ikon 🔒 di bar alamat), kemudian muat semula.'
+        : 'Kamera tidak dapat dibuka. Tutup aplikasi lain yang guna kamera, kemudian muat semula.';
+    }
+  }
+  function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; } }
+  $('#flipBtn').addEventListener('click', () => { facing = facing === 'environment' ? 'user' : 'environment'; stopCamera(); startCamera(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); else if ($('#camera').classList.contains('on')) startCamera(); });
+
+  // Turn a video frame into a "disposable camera" photo: 3:4 crop, warm film tone, grain, vignette, light leak, date stamp.
+  function develop() {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    const W = 1200, H = 1600, target = W / H;
+    let sw = vw, sh = vh;
+    if (vw / vh > target) sw = vh * target; else sh = vw / target;
+    const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+    const cv = Object.assign(document.createElement('canvas'), {width: W, height: H});
+    const g = cv.getContext('2d');
+    if (facing === 'user') { g.translate(W, 0); g.scale(-1, 1); }
+    g.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // film tone + grain (one pass over the pixels)
+    const img = g.getImageData(0, 0, W, H), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i], gg = d[i + 1], b = d[i + 2];
+      r = (r - 128) * 1.08 + 128 + 10; gg = (gg - 128) * 1.06 + 128 + 3; b = (b - 128) * 1.02 + 128 - 10;   // contrast + warm
+      const n = (Math.random() - .5) * 22;                                                       // grain
+      d[i] = r + n; d[i + 1] = gg + n; d[i + 2] = b + n;
+    }
+    g.putImageData(img, 0, 0);
+    // vignette
+    const v = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(20,10,0,.42)');
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+    // soft light leak on a random edge
+    g.globalCompositeOperation = 'screen';
+    const left = Math.random() < .5, lx = left ? 0 : W;
+    const lk = g.createRadialGradient(lx, H * (.2 + Math.random() * .5), 0, lx, H * .4, W * .55);
+    lk.addColorStop(0, 'rgba(255,120,40,.35)'); lk.addColorStop(1, 'rgba(255,120,40,0)');
+    g.fillStyle = lk; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+    // date stamp  '26 12 26
+    const t = new Date(), p = n => String(n).padStart(2, '0');
+    const stamp = `'${String(t.getFullYear()).slice(2)} ${p(t.getMonth() + 1)} ${p(t.getDate())}`;
+    g.font = `bold ${Math.round(W * .05)}px "Courier New", monospace`;
+    g.textAlign = 'right'; g.textBaseline = 'bottom';
+    g.shadowColor = 'rgba(255,120,20,.9)'; g.shadowBlur = 14;
+    g.fillStyle = '#ffa340'; g.fillText(stamp, W - W * .06, H - H * .045);
+    g.shadowBlur = 0;
+    return cv;
+  }
+
+  $('#shutter').addEventListener('click', async () => {
+    if (!stream || shotsLeft() === 0) { if (!stream) startCamera(); return; }
+    const cv = develop(); if (!cv) return;
+    $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
+    clickSound(); navigator.vibrate?.(30);
+    store.set('used', store.get('used', 0) + 1); paintLeft();
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86));
+    const item = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), kind: 'photo', name: guest(), mime: 'image/jpeg', blob, takenAt: new Date().toISOString()};
+    showLast(URL.createObjectURL(blob), 'wait');
+    if (DEMO) { await idb('local', 'readwrite', s => s.put(item)); showLast(null, 'ok'); toast('Disimpan (mod demo)'); return; }
+    await idb('queue', 'readwrite', s => s.put(item));
+    pump();
+  });
+  function showLast(url, state) {
+    const b = $('#lastBtn');
+    if (url) b.innerHTML = `<img src="${url}" alt=""><span class="st"></span>`;
+    const st = b.querySelector('.st'); if (st) { st.className = 'st ' + state; st.textContent = state === 'ok' ? '✓' : '…'; }
+  }
+  $('#lastBtn').addEventListener('click', () => { const im = $('#lastBtn img'); if (im) openLightbox({full: im.src, name: guest(), time: new Date().toISOString()}, true); });
+
+  let actx;
+  function clickSound() {
+    try {
+      actx ||= new (window.AudioContext || window.webkitAudioContext)();
+      const len = actx.sampleRate * .06, buf = actx.createBuffer(1, len, actx.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const s = actx.createBufferSource(), g = actx.createGain(); g.gain.value = .35;
+      s.buffer = buf; s.connect(g).connect(actx.destination); s.start();
+    } catch {}
+  }
+
+  /* ---------- uploads (photos + voice) with retry queue ---------- */
+  const toBase64 = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+  async function upload(item) {
+    const body = JSON.stringify({kind: item.kind, name: item.name, mime: item.mime, takenAt: item.takenAt, data: await toBase64(item.blob)});
+    const r = await fetch(C.scriptUrl, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'upload failed');
+    return j;
+  }
+  let pumping = false;
+  async function pump() {
+    if (pumping || DEMO) return; pumping = true;
+    try {
+      for (;;) {
+        const items = await idb('queue', 'readonly', s => s.getAll());
+        $('#queueMsg').textContent = items.length ? `MENGHANTAR ${items.length} GAMBAR…` : '';
+        if (!items.length) break;
+        const it = items[0];
+        try { await upload(it); await idb('queue', 'readwrite', s => s.delete(it.id)); if (it.kind === 'photo') showLast(null, 'ok'); }
+        catch { $('#queueMsg').textContent = `${items.length} BELUM DIHANTAR · AKAN CUBA LAGI`; await new Promise(r => setTimeout(r, 6000)); }
+      }
+    } finally { pumping = false; }
+  }
+  addEventListener('online', pump);
+  pump();
+
+  /* ---------- gallery ---------- */
+  let galLoaded = 0;
+  async function loadGallery(force) {
+    if (!force && Date.now() - galLoaded < 15000) return;
+    galLoaded = Date.now();
+    let photos = [];
+    try {
+      if (DEMO) {
+        const local = await idb('local', 'readonly', s => s.getAll());
+        photos = local.sort((a, b) => b.takenAt.localeCompare(a.takenAt)).map(p => { const u = URL.createObjectURL(p.blob); return {thumb: u, full: u, name: p.name, time: p.takenAt, local: true}; });
+      } else {
+        const r = await fetch(C.scriptUrl + '?action=list&t=' + Date.now());
+        photos = (await r.json()).photos || [];
+      }
+    } catch { toast('Galeri tidak dapat dimuat. Cuba lagi.'); }
+    const grid = $('#grid'); grid.innerHTML = '';
+    photos.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.className = 'shot'; b.style.setProperty('--r', ((i * 37 % 7) - 3) * .6 + 'deg');
+      b.innerHTML = `<img loading="lazy" src="${p.thumb}" alt=""><span></span>`;
+      b.querySelector('span').textContent = p.name || 'Tetamu';
+      b.addEventListener('click', () => openLightbox(p));
+      grid.appendChild(b);
+    });
+    $('#galCount').textContent = `${photos.length} GAMBAR`;
+    $('#galEmpty').classList.toggle('hidden', photos.length > 0);
+  }
+  $('#refreshBtn').addEventListener('click', () => loadGallery(true));
+  setInterval(() => { if ($('#gallery').classList.contains('on')) loadGallery(true); }, 30000);
+
+  function openLightbox(p, justTaken) {
+    const lb = document.createElement('div'); lb.className = 'lightbox';
+    const when = new Date(p.time).toLocaleString('ms-MY', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    lb.innerHTML = `<button class="close" aria-label="Tutup">✕</button><img alt=""><div class="meta"><span class="who"></span><small>${when}</small></div>
+      <div class="row"><a class="btn" download="kawen-kamera.jpg">Muat Turun</a></div>`;
+    lb.querySelector('img').src = p.full;
+    lb.querySelector('.who').textContent = (justTaken ? 'Gambar anda · ' : '') + (p.name || 'Tetamu');
+    lb.querySelector('a').href = p.download || p.full;
+    if (p.download) lb.querySelector('a').target = '_blank';
+    lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.close')) lb.remove(); });
+    document.body.appendChild(lb);
+  }
+
+  /* ---------- salam ---------- */
+  const S = C.salam;
+  $('#qrBox').innerHTML = S.qr ? `<img src="${S.qr}" alt="QR DuitNow">` : `<div class="ph">QR DuitNow akan dikemas kini tidak lama lagi ♡</div>`;
+  $('#acct').innerHTML = S.accountNo ? `<small></small><b></b><small></small>` : `<small>Maklumat akaun akan dikemas kini</small>`;
+  if (S.accountNo) { const [a, b, c] = $('#acct').children; a.textContent = S.bank; b.textContent = S.accountNo; c.textContent = S.accountName; }
+  $('#copyAcc').classList.toggle('hidden', !S.accountNo);
+  $('#copyAcc').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(S.accountNo.replace(/\s/g, '')); toast('No. akaun disalin'); } catch { toast(S.accountNo); }
+  });
+
+  /* ---------- voice wishes ---------- */
+  let rec = null, chunks = [], voiceBlob = null, timer = 0, startedAt = 0;
+  const pickMime = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(m => window.MediaRecorder?.isTypeSupported?.(m)) || '';
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function recUI(state) {
+    const row = $('#recRow'); row.innerHTML = '';
+    const add = (label, fn, ghost) => { const b = Object.assign(document.createElement('button'), {className: 'btn' + (ghost ? ' ghost' : ''), textContent: label}); b.onclick = fn; row.appendChild(b); };
+    $('#cassette').classList.toggle('spin', state === 'rec' || state === 'play');
+    $('#recTime').classList.toggle('live', state === 'rec');
+    if (state === 'idle') add('● Mula Rakam', startRec);
+    if (state === 'rec') add('■ Berhenti', stopRec);
+    if (state === 'ready' || state === 'play') { add(state === 'play' ? '❚❚ Jeda' : '▶ Dengar', togglePlay, true); add('Hantar Ucapan', sendVoice); add('Rakam Semula', () => { voiceBlob = null; $('#recTime').textContent = '00:00'; recUI('idle'); }, true); }
+    if (state === 'sending') add('Menghantar…', () => {});
+  }
+  async function startRec() {
+    if (!window.MediaRecorder) { toast('Telefon ini tidak menyokong rakaman suara dalam pelayar.'); return; }
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({audio: true});
+      const mime = pickMime();
+      rec = new MediaRecorder(s, mime ? {mimeType: mime} : undefined); chunks = [];
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        s.getTracks().forEach(t => t.stop()); clearInterval(timer);
+        voiceBlob = new Blob(chunks, {type: rec.mimeType || mime || 'audio/webm'});
+        $('#playback').src = URL.createObjectURL(voiceBlob);
+        recUI('ready');
+      };
+      rec.start(250); startedAt = Date.now(); recUI('rec');
+      timer = setInterval(() => {
+        const sec = (Date.now() - startedAt) / 1000;
+        $('#recTime').textContent = fmt(sec);
+        if (sec >= C.voiceMaxSeconds) stopRec();
+      }, 200);
+    } catch { toast('Mikrofon disekat. Benarkan akses mikrofon untuk laman ini.'); }
+  }
+  function stopRec() { if (rec && rec.state !== 'inactive') rec.stop(); }
+  const pb = $('#playback');
+  function togglePlay() { if (pb.paused) { pb.play(); recUI('play'); } else { pb.pause(); recUI('ready'); } }
+  pb.onended = () => recUI('ready');
+  async function sendVoice() {
+    if (!voiceBlob) return;
+    pb.pause(); recUI('sending');
+    const item = {id: Date.now() + '-v', kind: 'voice', name: guest(), mime: voiceBlob.type, blob: voiceBlob, takenAt: new Date().toISOString()};
+    try {
+      if (!DEMO) await upload(item);
+      $('#voiceDone').classList.remove('hidden'); voiceBlob = null; $('#recTime').textContent = '00:00'; recUI('idle');
+      toast(DEMO ? 'Mod demo: ucapan tidak dihantar' : 'Ucapan dihantar ♡');
+    } catch {
+      if (!DEMO) { await idb('queue', 'readwrite', s => s.put(item)); pump(); }
+      toast('Talian lemah — ucapan akan dihantar secara automatik.'); recUI('idle');
+    }
+  }
+  recUI('idle');
+
+  /* ---------- start ---------- */
+  const startAt = location.hash.slice(1);
+  if (['camera', 'gallery', 'salam', 'ucapan'].includes(startAt) && store.get('name', '')) go(startAt);
+})();
+</script>
+</body>
+</html>
