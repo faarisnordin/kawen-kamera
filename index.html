@@ -82,7 +82,7 @@ const CONFIG = {
   .head p{margin:8px auto 0;max-width:340px;color:var(--soft);font-size:16px}
 
   /* ---------- welcome ---------- */
-  #welcome{justify-content:center;padding-bottom:40px;text-align:center;gap:16px}
+  #welcome{justify-content:center;padding:max(14px,env(safe-area-inset-top)) 18px calc(16px + var(--safe-b));text-align:center;gap:clamp(6px,1.4svh,16px)}
   .cover{width:min(250px,64vw);aspect-ratio:3/4;border-radius:140px 140px 14px 14px;overflow:hidden;box-shadow:0 16px 36px rgba(58,74,110,.2);
     background:linear-gradient(160deg,var(--blush),var(--tan));display:grid;place-items:center;border:6px solid var(--paper)}
   .cover img{width:100%;height:100%;object-fit:cover}
@@ -93,7 +93,8 @@ const CONFIG = {
   .ca-orbit{transform-box:view-box;transform-origin:150px 168px;animation:caTurn 14s linear infinite reverse}
   @keyframes caTurn{to{transform:rotate(360deg)}}
   /* garland of flowers around the arch */
-  .cover-wrap{position:relative;width:min(240px,60vw);margin:38px 0 10px}
+  /* arch shrinks on short screens so the whole first page fits without scrolling */
+  .cover-wrap{position:relative;width:max(150px,min(234px,60vw,calc((100svh - 352px) * .75)));margin:clamp(22px,4svh,38px) 0 clamp(4px,1svh,10px)}
   .cover-wrap .cover{width:100%}
   .garland{position:absolute;left:-20%;top:-15%;width:140%;height:130%;overflow:visible;pointer-events:none;z-index:2}
   .gl{transform-box:fill-box;transform-origin:center;animation:gSway 3.4s ease-in-out infinite alternate}
@@ -108,10 +109,10 @@ const CONFIG = {
   .tw.t2{animation-delay:-.8s}.tw.t3{animation-delay:-1.6s}.tw.t4{animation-delay:-2.3s}
   @keyframes caTw{0%,100%{opacity:.25}50%{opacity:1}}
   @media (prefers-reduced-motion:reduce){.ca-wreath,.ca-cam,.tw{animation:none}}
-  .names{font:400 clamp(44px,12vw,58px)/1.05 'Pinyon Script',cursive;color:var(--brown);margin:4px 0 0}
-  .tagline{font:500 20px/1.35 'Cormorant Garamond',serif;color:var(--ink);max-width:320px;margin:0 auto}
+  .names{font:400 clamp(40px,11vw,56px)/1.05 'Pinyon Script',cursive;color:var(--brown);margin:0}
+  .tagline{font:500 clamp(16px,4.4vw,19px)/1.3 'Cormorant Garamond',serif;color:var(--ink);max-width:360px;margin:0 auto}
   .tagline em{color:var(--mauve-dk)}
-  .namebox{width:min(320px,100%);display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .namebox{width:min(320px,100%);display:flex;flex-direction:column;gap:10px;margin-top:4px}
   .namebox input{width:100%;padding:14px 18px;border-radius:14px;border:1.5px solid var(--blush);background:var(--paper);font:500 18px 'Cormorant Garamond',serif;color:var(--ink);text-align:center;outline:none}
   .namebox input:focus{border-color:var(--mauve)}
   .how{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
@@ -371,6 +372,7 @@ const CONFIG = {
         <g id="caFlB"><g fill="#a9b6ea"><ellipse rx="4" ry="8" cy="-7"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(72)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(144)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(216)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(288)"/></g><circle r="3.6" fill="#f2cf5b"/></g>
         <g id="caFlY"><g fill="#f6dc84"><ellipse rx="4" ry="8" cy="-7"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(72)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(144)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(216)"/><ellipse rx="4" ry="8" cy="-7" transform="rotate(288)"/></g><circle r="3.6" fill="#5265aa"/></g>
         <path id="caSpark" d="M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z"/>
+        <radialGradient id="caHalo"><stop offset="0" stop-color="#1b2350" stop-opacity=".9"/><stop offset=".7" stop-color="#1b2350" stop-opacity=".55"/><stop offset="1" stop-color="#1b2350" stop-opacity="0"/></radialGradient>
       </defs>
       <rect width="300" height="400" fill="url(#caBg)"/>
       <rect width="300" height="400" fill="url(#caSk)" opacity=".55"/>
@@ -388,34 +390,35 @@ const CONFIG = {
       <!-- floral wreath (turns very slowly) -->
       <g class="ca-wreath">
         <g fill="#c9cfa0" opacity=".9">
-          <use href="#caLeaf" transform="rotate(0 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(24 150 168) translate(150 102) rotate(10)"/>
-          <use href="#caLeaf" transform="rotate(48 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(72 150 168) translate(150 102) rotate(10)"/>
-          <use href="#caLeaf" transform="rotate(96 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(120 150 168) translate(150 102) rotate(10)"/>
-          <use href="#caLeaf" transform="rotate(144 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(168 150 168) translate(150 102) rotate(10)"/>
-          <use href="#caLeaf" transform="rotate(192 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(216 150 168) translate(150 102) rotate(10)"/>
-          <use href="#caLeaf" transform="rotate(240 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(264 150 168) translate(150 102) rotate(10)"/>
-          <use href="#caLeaf" transform="rotate(288 150 168) translate(150 102) rotate(10)"/><use href="#caLeaf" transform="rotate(312 150 168) translate(150 102) rotate(10)"/>
-          <use href="#caLeaf" transform="rotate(336 150 168) translate(150 102) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(0 150 168) translate(150 94) rotate(10)"/><use href="#caLeaf" transform="rotate(24 150 168) translate(150 94) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(48 150 168) translate(150 94) rotate(10)"/><use href="#caLeaf" transform="rotate(72 150 168) translate(150 94) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(96 150 168) translate(150 94) rotate(10)"/><use href="#caLeaf" transform="rotate(120 150 168) translate(150 94) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(144 150 168) translate(150 94) rotate(10)"/><use href="#caLeaf" transform="rotate(168 150 168) translate(150 94) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(192 150 168) translate(150 94) rotate(10)"/><use href="#caLeaf" transform="rotate(216 150 168) translate(150 94) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(240 150 168) translate(150 94) rotate(10)"/><use href="#caLeaf" transform="rotate(264 150 168) translate(150 94) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(288 150 168) translate(150 94) rotate(10)"/><use href="#caLeaf" transform="rotate(312 150 168) translate(150 94) rotate(10)"/>
+          <use href="#caLeaf" transform="rotate(336 150 168) translate(150 94) rotate(10)"/>
         </g>
-        <circle cx="150" cy="168" r="64" fill="none" stroke="#e9c46a" stroke-width=".8" opacity=".6"/>
-        <use href="#caFlB" transform="rotate(-40 150 168) translate(150 104)"/><use href="#caFlY" transform="rotate(30 150 168) translate(150 104) scale(.85)"/>
-        <use href="#caFlB" transform="rotate(110 150 168) translate(150 104) scale(.8)"/><use href="#caFlY" transform="rotate(165 150 168) translate(150 104)"/>
-        <use href="#caFlB" transform="rotate(225 150 168) translate(150 104) scale(.9)"/><use href="#caFlY" transform="rotate(285 150 168) translate(150 104) scale(.8)"/>
+        <circle cx="150" cy="168" r="72" fill="none" stroke="#e9c46a" stroke-width=".8" opacity=".6"/>
+        <use href="#caFlB" transform="rotate(-40 150 168) translate(150 96)"/><use href="#caFlY" transform="rotate(30 150 168) translate(150 96) scale(.85)"/>
+        <use href="#caFlB" transform="rotate(110 150 168) translate(150 96) scale(.8)"/><use href="#caFlY" transform="rotate(165 150 168) translate(150 96)"/>
+        <use href="#caFlB" transform="rotate(225 150 168) translate(150 96) scale(.9)"/><use href="#caFlY" transform="rotate(285 150 168) translate(150 96) scale(.8)"/>
       </g>
       <!-- little flowers orbiting around N&F (opposite way to the wreath) -->
       <g class="ca-orbit">
-        <use href="#caFlY" transform="translate(150 89) scale(.62)"/>
-        <use href="#caFlB" transform="rotate(120 150 168) translate(150 89) scale(.62)"/>
-        <use href="#caFlY" transform="rotate(240 150 168) translate(150 89) scale(.62)"/>
-        <use href="#caSpark" fill="#fbf3dc" transform="rotate(60 150 168) translate(150 89) scale(.6)"/>
-        <use href="#caSpark" fill="#fbf3dc" transform="rotate(180 150 168) translate(150 89) scale(.6)"/>
-        <use href="#caSpark" fill="#fbf3dc" transform="rotate(300 150 168) translate(150 89) scale(.6)"/>
+        <use href="#caFlY" transform="translate(150 77) scale(.62)"/>
+        <use href="#caFlB" transform="rotate(120 150 168) translate(150 77) scale(.62)"/>
+        <use href="#caFlY" transform="rotate(240 150 168) translate(150 77) scale(.62)"/>
+        <use href="#caSpark" fill="#fbf3dc" transform="rotate(60 150 168) translate(150 77) scale(.6)"/>
+        <use href="#caSpark" fill="#fbf3dc" transform="rotate(180 150 168) translate(150 77) scale(.6)"/>
+        <use href="#caSpark" fill="#fbf3dc" transform="rotate(300 150 168) translate(150 77) scale(.6)"/>
       </g>
       <!-- monogram -->
-      <text x="150" y="186" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="50" fill="url(#caGold)" id="caMono">N&amp;F</text>
-      <text x="150" y="262" text-anchor="middle" font-family="Tenor Sans, sans-serif" font-size="9" letter-spacing="3" fill="#fbf3dc" opacity=".9">TUNANG · 26.12.2026</text>
+      <circle cx="150" cy="168" r="60" fill="url(#caHalo)"/>
+      <text x="150" y="182" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="42" fill="url(#caGold)" id="caMono">N&amp;F</text>
+      <text x="150" y="278" text-anchor="middle" font-family="Tenor Sans, sans-serif" font-size="9" letter-spacing="3" fill="#fbf3dc" opacity=".9">TUNANG · 26.12.2026</text>
       <!-- little disposable camera -->
-      <g transform="translate(150 316)"><g class="ca-cam">
+      <g transform="translate(150 336) scale(.9)"><g class="ca-cam">
         <rect x="-62" y="-30" width="124" height="66" rx="12" fill="#f2cf5b"/>
         <path d="M-62 10H62V24A12 12 0 0 1 50 36H-50A12 12 0 0 1-62 24Z" fill="#e9b949"/>
         <rect x="-50" y="-41" width="40" height="13" rx="4" fill="#f2cf5b"/>
