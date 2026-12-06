@@ -145,6 +145,8 @@ const CONFIG = {
   .shot{background:var(--paper);padding:7px 7px 26px;border-radius:4px;box-shadow:0 6px 16px rgba(58,74,110,.15);cursor:pointer;position:relative;border:0;text-align:left;
     transform:rotate(var(--r,0deg));transition:transform .2s}
   .shot:active{transform:scale(.97)}
+  .shot.pending img{animation:develop 2.4s ease-out}
+  .shot.pending span{color:var(--mauve-dk)}
   .shot img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--blush)}
   .shot span{position:absolute;left:8px;right:8px;bottom:6px;font:500 14px/1.2 'Cormorant Garamond',serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gal-bar{display:flex;gap:10px;align-items:center;justify-content:center;margin:-6px 0 18px;flex-wrap:wrap}
@@ -436,8 +438,11 @@ const CONFIG = {
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86));
     const item = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), kind: 'photo', name: guest(), mime: 'image/jpeg', blob, takenAt: new Date().toISOString()};
     showLast(URL.createObjectURL(blob), 'wait');
-    if (DEMO) { await idb('local', 'readwrite', s => s.put(item)); showLast(null, 'ok'); toast('Disimpan (mod demo)'); return; }
-    await idb('queue', 'readwrite', s => s.put(item));
+    // keep our own copy so the gallery shows it instantly (no waiting for Google / Drive thumbnails)
+    await idb('local', 'readwrite', s => s.put(item));
+    if (!DEMO) await idb('queue', 'readwrite', s => s.put(item));
+    if ($('#gallery').classList.contains('on')) renderGallery();
+    if (DEMO) { showLast(null, 'ok'); toast('Disimpan (mod demo)'); return; }
     pump();
   });
   function showLast(url, state) {
@@ -476,7 +481,16 @@ const CONFIG = {
         $('#queueMsg').textContent = items.length ? `MENGHANTAR ${items.length} GAMBAR…` : '';
         if (!items.length) break;
         const it = items[0];
-        try { await upload(it); await idb('queue', 'readwrite', s => s.delete(it.id)); if (it.kind === 'photo') showLast(null, 'ok'); }
+        try {
+          const j = await upload(it);
+          await idb('queue', 'readwrite', s => s.delete(it.id));
+          if (it.kind === 'photo') {
+            showLast(null, 'ok');
+            const own = await idb('local', 'readonly', s => s.get(it.id));
+            if (own) { own.serverId = j.id; own.sentAt = Date.now(); await idb('local', 'readwrite', s => s.put(own)); }
+            if ($('#gallery').classList.contains('on')) renderGallery();
+          }
+        }
         catch { $('#queueMsg').textContent = `${items.length} BELUM DIHANTAR · AKAN CUBA LAGI`; await new Promise(r => setTimeout(r, 6000)); }
       }
     } finally { pumping = false; }
@@ -485,31 +499,46 @@ const CONFIG = {
   pump();
 
   /* ---------- gallery ---------- */
-  let galLoaded = 0;
-  async function loadGallery(force) {
-    if (!force && Date.now() - galLoaded < 15000) return;
-    galLoaded = Date.now();
-    let photos = [];
+  // Gallery = photos this phone took (shown instantly from the phone) + everyone's photos from Google.
+  let galLoaded = 0, serverPhotos = [];
+  const blobUrls = new Map();
+  const blobUrl = p => { if (!blobUrls.has(p.id)) blobUrls.set(p.id, URL.createObjectURL(p.blob)); return blobUrls.get(p.id); };
+  async function renderGallery() {
+    let own = [], queued = new Set();
     try {
-      if (DEMO) {
-        const local = await idb('local', 'readonly', s => s.getAll());
-        photos = local.sort((a, b) => b.takenAt.localeCompare(a.takenAt)).map(p => { const u = URL.createObjectURL(p.blob); return {thumb: u, full: u, name: p.name, time: p.takenAt, local: true}; });
-      } else {
-        const r = await fetch(C.scriptUrl + '?action=list&t=' + Date.now());
-        photos = (await r.json()).photos || [];
-      }
-    } catch { toast('Galeri tidak dapat dimuat. Cuba lagi.'); }
+      own = (await idb('local', 'readonly', s => s.getAll())).filter(p => p.kind !== 'voice');
+      if (!DEMO) queued = new Set((await idb('queue', 'readonly', s => s.getAllKeys())));
+    } catch {}
+    // live mode: ignore old phone-only copies (e.g. from demo testing) that were never queued for upload
+    if (!DEMO) own = own.filter(p => p.serverId || queued.has(p.id));
+    const ownByServer = new Map(own.filter(p => p.serverId).map(p => [p.serverId, p]));
+    const listed = new Set(serverPhotos.map(p => p.id));
+    // ours that Google doesn't list yet: still sending, or sent moments ago (its list is cached ~20 s)
+    const fresh = own.filter(p => DEMO || !p.serverId || (!listed.has(p.serverId) && Date.now() - (p.sentAt || 0) < 120000))
+      .sort((a, b) => b.takenAt.localeCompare(a.takenAt))
+      .map(p => { const u = blobUrl(p); return {thumb: u, full: u, name: p.name, time: p.takenAt, pending: !DEMO && !p.serverId}; });
+    const photos = fresh.concat(serverPhotos.map(p => { const o = ownByServer.get(p.id); return o ? {...p, thumb: blobUrl(o)} : p; }));
     const grid = $('#grid'); grid.innerHTML = '';
     photos.forEach((p, i) => {
       const b = document.createElement('button');
-      b.className = 'shot'; b.style.setProperty('--r', ((i * 37 % 7) - 3) * .6 + 'deg');
+      b.className = 'shot' + (p.pending ? ' pending' : ''); b.style.setProperty('--r', ((i * 37 % 7) - 3) * .6 + 'deg');
       b.innerHTML = `<img loading="lazy" src="${p.thumb}" alt=""><span></span>`;
-      b.querySelector('span').textContent = p.name || 'Tetamu';
+      b.querySelector('span').textContent = (p.name || 'Tetamu') + (p.pending ? ' · menghantar…' : '');
       b.addEventListener('click', () => openLightbox(p));
       grid.appendChild(b);
     });
     $('#galCount').textContent = `${photos.length} GAMBAR`;
     $('#galEmpty').classList.toggle('hidden', photos.length > 0);
+  }
+  async function loadGallery(force) {
+    renderGallery();                                   // instant: what we already have
+    if (DEMO || (!force && Date.now() - galLoaded < 15000)) return;
+    galLoaded = Date.now();
+    try {
+      const r = await fetch(C.scriptUrl + '?action=list&t=' + Date.now());
+      serverPhotos = (await r.json()).photos || [];
+    } catch { toast('Galeri tidak dapat dimuat. Cuba lagi.'); }
+    renderGallery();
   }
   $('#refreshBtn').addEventListener('click', () => loadGallery(true));
   setInterval(() => { if ($('#gallery').classList.contains('on')) loadGallery(true); }, 30000);
