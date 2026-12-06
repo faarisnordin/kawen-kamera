@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- songket-style woven diamond (bunga tabur), tiles seamlessly -->
+  <g fill="none" stroke="#d9b45a" stroke-width="1" opacity=".42">
+    <path d="M20 7l13 13-13 13L7 20z"/>
+    <path d="M20 14l6 6-6 6-6-6z" fill="#d9b45a" fill-opacity=".45"/>
+    <path d="M0 20h4M36 20h4M20 0v4M20 36v4"/>
+  </g>
+  <g fill="#d9b45a" opacity=".55">
+    <circle cx="0" cy="0" r="2"/><circle cx="40" cy="0" r="2"/><circle cx="0" cy="40" r="2"/><circle cx="40" cy="40" r="2"/>
+    <circle cx="20" cy="20" r="1.2"/>
+  </g>
+</svg>

@@ -36,7 +36,7 @@ const CONFIG = {
 
   // Duit salam page. Upload your DuitNow QR image (e.g. "duitnow.png") and fill the details.
   salam: {
-    qr: "",                 // e.g. "duitnow.png"
+    qr: "duitnow.jpg",      // DuitNow QR image in this folder
     bank: "",               // e.g. "Maybank"
     accountName: "",        // e.g. "NUR NADIA BINTI ..."
     accountNo: ""           // e.g. "1234 5678 9012"
@@ -163,6 +163,8 @@ const CONFIG = {
   .envelope{width:min(360px,100%);background:var(--paper);border-radius:22px;padding:26px 22px;box-shadow:0 16px 36px rgba(58,74,110,.14);text-align:center;border:1px solid var(--blush)}
   .qr{width:min(240px,70vw);aspect-ratio:1;margin:6px auto 16px;border-radius:14px;background:var(--wash);display:grid;place-items:center;overflow:hidden;border:1px solid var(--blush)}
   .qr img{width:100%;height:100%;object-fit:contain}
+  .qr:has(img){width:min(270px,76vw);aspect-ratio:auto;background:none;border:0;border-radius:18px;box-shadow:0 10px 24px rgba(58,74,138,.15)}
+  .qr:has(img) img{height:auto;display:block}
   .qr .ph{color:var(--soft);font-size:15px;padding:20px}
   .acct{display:flex;flex-direction:column;gap:2px;margin:12px 0 18px}
   .acct b{font:600 22px/1.2 'Cormorant Garamond',serif;letter-spacing:.06em;color:var(--brown)}
@@ -195,10 +197,71 @@ const CONFIG = {
   nav button.on svg{transform:translateY(-1px)}
   .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + var(--safe-b));transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;
     font:400 11px/1.3 'Tenor Sans',sans-serif;letter-spacing:.12em;max-width:calc(100% - 32px);text-align:center;animation:fadeUp .25s}
+  /* ---------- entrance: carved songket doors ---------- */
+  html.gated,html.gated body{overflow:hidden}
+  #gate{position:fixed;inset:0;z-index:200;perspective:1400px;overflow:hidden;cursor:pointer;--gold:#e9c46a;--gold-dk:#b8913c}
+  .door{position:absolute;top:0;bottom:0;width:50.5%;
+    background:url(pucuk-rebung-down.svg) left top/30px auto repeat-x,url(pucuk-rebung.svg) left bottom/30px auto repeat-x,
+      url(songket-tile.svg) center/38px,radial-gradient(120% 80% at 50% 50%,#3d4e93,#26325f);
+    box-shadow:inset 0 0 60px rgba(10,14,40,.55);transition:transform 1.6s cubic-bezier(.6,.05,.25,1);will-change:transform;backface-visibility:hidden}
+  .door.left{left:0;transform-origin:left center}
+  .door.right{right:0;transform-origin:right center}
+  .door::before{content:'';position:absolute;inset:48px 16px;border:2px solid var(--gold);border-radius:6px;
+    box-shadow:0 0 0 5px rgba(38,50,95,.85),0 0 0 6.5px var(--gold-dk),inset 0 0 0 5px rgba(38,50,95,.6),inset 0 0 0 6.5px rgba(233,196,106,.55)}
+  .door.left::after,.door.right::after{content:'';position:absolute;top:0;bottom:0;width:7px;background:linear-gradient(90deg,#8a6a26,var(--gold),#8a6a26)}
+  .door.left::after{right:0}.door.right::after{left:0}
+  .knob{position:absolute;top:50%;width:26px;height:26px;margin-top:62px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 2px 6px rgba(0,0,0,.4),inset 0 0 0 3px rgba(38,50,95,.8)}
+  .door.left .knob{right:22px}.door.right .knob{left:22px}
+  .gate-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 28px;color:#fbf3dc;transition:opacity .5s,transform .5s;pointer-events:none;isolation:isolate}
+  .gate-in::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,82vw);height:min(480px,74vh);border-radius:170px 170px 18px 18px;
+    background:radial-gradient(100% 70% at 50% 35%,rgba(44,57,111,.97),rgba(30,40,80,.98));border:2px solid var(--gold);
+    box-shadow:0 0 0 6px rgba(30,40,80,.9),0 0 0 7.5px var(--gold-dk),0 20px 50px rgba(0,0,0,.45);z-index:-1}
+  .bintang{width:64px;height:64px;margin-bottom:6px;animation:turn 30s linear infinite}
+  @keyframes turn{to{transform:rotate(360deg)}}
+  .g-salam{font:400 26px/1.2 'Pinyon Script',cursive;color:var(--gold)}
+  .g-k{font:400 10px/1.6 'Tenor Sans',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#d5d9ee;margin-top:8px}
+  .g-ev{font:600 19px/1.25 'Cormorant Garamond',serif;letter-spacing:.06em;color:#fbf3dc}
+  .g-names{font:400 clamp(42px,12vw,54px)/1.1 'Pinyon Script',cursive;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.35);margin:6px 0 2px}
+  .g-rule{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:13px}
+  .g-rule span{width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .g-rule span:last-child{transform:scaleX(-1)}
+  .g-date{font:400 12px/1.6 'Tenor Sans',sans-serif;letter-spacing:.34em;color:#fbf3dc;margin-top:6px}
+  .g-btn{pointer-events:auto;margin-top:22px;border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(233,196,106,.22),rgba(233,196,106,.06));color:var(--gold);border-radius:999px;
+    padding:13px 28px;font:400 11px/1 'Tenor Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;cursor:pointer;animation:glow 2.4s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 22px rgba(233,196,106,.45)}}
+  .g-hint{margin-top:12px;font:400 9px/1 'Tenor Sans',sans-serif;letter-spacing:.24em;color:rgba(251,243,220,.6);text-transform:uppercase}
+  #gate.open{cursor:default;pointer-events:none}
+  #gate.open .gate-in{opacity:0;transform:scale(.96)}
+  #gate.open .door.left{transform:rotateY(-108deg)}
+  #gate.open .door.right{transform:rotateY(108deg)}
+  @media (prefers-reduced-motion:reduce){.door{transition:opacity .6s}#gate.open .door{transform:none;opacity:0}.bintang{animation:none}}
   .demo{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--amber);color:#2b1a08;text-align:center;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.12em;padding:5px 10px}
 </style>
 </head>
 <body>
+
+<!-- 0. Entrance: traditional carved doors (shown once per visit) -->
+<div id="gate" class="hidden" role="dialog" aria-label="Pintu masuk">
+  <div class="door left"><i class="knob"></i></div>
+  <div class="door right"><i class="knob"></i></div>
+  <div class="gate-in">
+    <svg class="bintang" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="none" stroke="#e9c46a" stroke-width="2.2">
+        <rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/>
+        <circle cx="50" cy="50" r="17"/>
+      </g>
+      <circle cx="50" cy="50" r="10" fill="#e9c46a"/><circle cx="50" cy="50" r="4.5" fill="#2c396f"/>
+    </svg>
+    <div class="g-salam">Assalamualaikum</div>
+    <div class="g-k">Selamat datang ke</div>
+    <div class="g-ev" id="gateEv"></div>
+    <div class="g-names" id="gateNames"></div>
+    <div class="g-rule"><span></span>❖<span></span></div>
+    <div class="g-date" id="gateDate"></div>
+    <button class="g-btn" id="gateBtn">Buka Pintu</button>
+    <div class="g-hint">Sentuh untuk masuk</div>
+  </div>
+</div>
 
 <div class="demo hidden" id="demoBar">MOD DEMO · gambar disimpan dalam telefon ini sahaja (scriptUrl belum diisi)</div>
 
@@ -255,7 +318,7 @@ const CONFIG = {
 
 <!-- 4. Salam -->
 <section class="screen" id="salam">
-  <div class="head"><div class="kicker">Sampul Digital</div><h2>Duit Salam</h2><p>Terima kasih atas ingatan anda. Imbas QR atau salin nombor akaun di bawah.</p></div>
+  <div class="head"><div class="kicker">Sampul Digital</div><h2>Duit Salam</h2><p>Terima kasih atas ingatan anda. Imbas QR DuitNow di bawah dengan aplikasi bank anda.</p></div>
   <div class="envelope">
     <div class="qr" id="qrBox"></div>
     <div class="acct" id="acct"></div>
@@ -563,7 +626,7 @@ const CONFIG = {
   /* ---------- salam ---------- */
   const S = C.salam;
   $('#qrBox').innerHTML = S.qr ? `<img src="${S.qr}" alt="QR DuitNow">` : `<div class="ph">QR DuitNow akan dikemas kini tidak lama lagi ♡</div>`;
-  $('#acct').innerHTML = S.accountNo ? `<small></small><b></b><small></small>` : `<small>Maklumat akaun akan dikemas kini</small>`;
+  $('#acct').innerHTML = S.accountNo ? `<small></small><b></b><small></small>` : S.qr ? `<small>Imbas dengan mana-mana aplikasi bank atau e-dompet</small>` : `<small>Maklumat akaun akan dikemas kini</small>`;
   if (S.accountNo) { const [a, b, c] = $('#acct').children; a.textContent = S.bank; b.textContent = S.accountNo; c.textContent = S.accountName; }
   $('#copyAcc').classList.toggle('hidden', !S.accountNo);
   $('#copyAcc').addEventListener('click', async () => {
@@ -638,6 +701,27 @@ const CONFIG = {
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cas.addEventListener(ev, cancel));
     cas.addEventListener('contextmenu', e => e.preventDefault());
+  })();
+
+  /* ---------- entrance doors: once per visit, not when returning to a page (e.g. back from rakaman) ---------- */
+  (() => {
+    const gate = $('#gate');
+    let seen = false; try { seen = sessionStorage.getItem('kk_gate') === '1'; } catch {}
+    if (seen || location.hash) { gate.remove(); return; }
+    $('#gateEv').textContent = C.event;
+    $('#gateNames').textContent = C.couple;
+    $('#gateDate').textContent = C.dateText.replace(/\./g, ' · ');
+    gate.classList.remove('hidden'); document.documentElement.classList.add('gated');
+    let opened = false;
+    const open = () => {
+      if (opened) return; opened = true;
+      try { sessionStorage.setItem('kk_gate', '1'); } catch {}
+      navigator.vibrate?.(20);
+      gate.classList.add('open'); document.documentElement.classList.remove('gated');
+      setTimeout(() => gate.remove(), 1700);
+    };
+    gate.addEventListener('click', open);
+    addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(); }, {once: true});
   })();
 
   /* ---------- start ---------- */
