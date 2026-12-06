@@ -36,7 +36,7 @@ const CONFIG = {
 
   // Duit salam page. Upload your DuitNow QR image (e.g. "duitnow.png") and fill the details.
   salam: {
-    qr: "duitnow.jpg",      // DuitNow QR image in this folder
+    qr: "duitnow.svg",      // DuitNow QR (sharp redraw). Backup: the original photo crop "duitnow.jpg"
     bank: "",               // e.g. "Maybank"
     accountName: "",        // e.g. "NUR NADIA BINTI ..."
     accountNo: ""           // e.g. "1234 5678 9012"
@@ -189,7 +189,38 @@ const CONFIG = {
 
   /* ---------- bottom nav ---------- */
   nav{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(255,253,246,.94);
-    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--blush);display:grid;grid-template-columns:repeat(4,1fr)}
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--blush);display:grid;grid-template-columns:repeat(5,1fr)}
+  nav button.mid{position:relative;color:var(--mauve-dk)}
+  nav button.mid .bub{width:54px;height:54px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:radial-gradient(circle at 35% 30%,#8fa0e0,var(--mauve-dk));box-shadow:0 0 0 4px rgba(255,253,246,.95),0 8px 18px rgba(58,74,138,.35);transition:transform .15s}
+  nav button.mid.on .bub{transform:translateY(-2px) scale(1.04);background:radial-gradient(circle at 35% 30%,#f6dc84,#e0ae3a);color:var(--brown)}
+  nav button.mid .bub svg{width:24px;height:24px}
+
+  /* ---------- photobooth ---------- */
+  .booth-wrap{width:min(720px,100%);display:grid;gap:18px}
+  @media (min-width:760px){.booth-wrap{grid-template-columns:1fr 320px;align-items:start}}
+  .b-card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);border-radius:22px;padding:14px;
+    box-shadow:0 12px 28px rgba(58,74,138,.12)}
+  .b-title{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.22em;color:var(--soft)}
+  .b-title b{color:var(--mauve-dk);font-weight:400}
+  .themes{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+  .themes::-webkit-scrollbar{display:none}
+  .theme{flex:none;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;
+    font:400 9px/1 'Tenor Sans',sans-serif;letter-spacing:.14em;color:var(--soft);-webkit-tap-highlight-color:transparent}
+  .theme i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:24px;font-style:normal;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s}
+  .theme.on{color:var(--mauve-dk)}
+  .theme.on i{transform:translateY(-2px);box-shadow:0 0 0 2.5px var(--mauve),0 6px 14px rgba(58,74,138,.25)}
+  .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;max-height:280px;overflow:auto;padding:2px}
+  .pick{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--blush);-webkit-tap-highlight-color:transparent}
+  .pick img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s,filter .15s}
+  .pick.on img{transform:scale(.9);filter:saturate(1.1)}
+  .pick.on{box-shadow:inset 0 0 0 3px var(--mauve)}
+  .pick b{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;display:none;place-items:center;background:var(--mauve);color:#fff;font:600 12px/1 sans-serif}
+  .pick.on b{display:grid}
+  .b-empty{color:var(--soft);text-align:center;font-size:16px;padding:14px 6px}
+  .preview{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .preview canvas{width:min(250px,64vw);height:auto;border-radius:6px;box-shadow:0 16px 34px rgba(46,48,70,.25);background:#fff}
+  .b-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
   nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--soft);
     font:400 9px/1 'Tenor Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
   nav button svg{width:22px;height:22px}
@@ -316,6 +347,31 @@ const CONFIG = {
   <p class="gal-empty hidden" id="galEmpty">Belum ada gambar lagi. Jadilah yang pertama! 📸</p>
 </section>
 
+<!-- 3b. Photobooth strips -->
+<section class="screen" id="booth">
+  <div class="head"><div class="kicker">Photobooth</div><h2>Jalur Kenangan</h2><p>Pilih 4 gambar anda, pilih tema, kemudian muat turun jalur photobooth anda.</p></div>
+  <div class="booth-wrap">
+    <div style="display:grid;gap:14px">
+      <div class="b-card">
+        <div class="b-title"><span>1 · PILIH TEMA</span></div>
+        <div class="themes" id="themes"></div>
+      </div>
+      <div class="b-card">
+        <div class="b-title"><span>2 · PILIH 4 GAMBAR ANDA</span><b id="pickCount">0 / 4</b></div>
+        <div class="picks" id="picks"></div>
+      </div>
+    </div>
+    <div class="preview b-card">
+      <div class="b-title" style="align-self:stretch"><span>3 · PRATONTON</span></div>
+      <canvas id="strip" width="600" height="2000"></canvas>
+      <div class="b-row">
+        <button class="btn" id="stripDl">Muat Turun</button>
+        <button class="btn ghost" id="stripClear">Kosongkan</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 4. Salam -->
 <section class="screen" id="salam">
   <div class="head"><div class="kicker">Sampul Digital</div><h2>Duit Salam</h2><p>Terima kasih atas ingatan anda. Imbas QR DuitNow di bawah dengan aplikasi bank anda.</p></div>
@@ -353,6 +409,7 @@ const CONFIG = {
 <nav id="nav" class="hidden">
   <button data-go="camera" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg>Kamera</button>
   <button data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Galeri</button>
+  <button data-go="booth" class="mid"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="2.5" width="10" height="19" rx="1.5"/><rect x="9" y="5" width="6" height="4" rx=".6"/><rect x="9" y="10" width="6" height="4" rx=".6"/><rect x="9" y="15" width="6" height="4" rx=".6"/></svg></span>Photobooth</button>
   <button data-go="salam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Salam</button>
   <button data-go="ucapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ucapan</button>
 </nav>
@@ -404,6 +461,7 @@ const CONFIG = {
     scrollTo(0, 0);
     if (id === 'camera') startCamera(); else stopCamera();
     if (id === 'gallery') loadGallery();
+    if (id === 'booth') Booth.open();
     history.replaceState(null, '', id === 'welcome' ? location.pathname : '#' + id);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -623,6 +681,190 @@ const CONFIG = {
     document.body.appendChild(lb);
   }
 
+  /* ---------- photobooth strips: 4 of YOUR photos (only from this phone) + a theme → downloadable PNG ---------- */
+  const Booth = (() => {
+    const W = 600, H = 2000, SX = 44, SW = 512, SH = 384, GAP = 22, TOP = 190;   // 4 landscape (4:3) slots
+    const slotY = i => TOP + i * (SH + GAP);
+    const FOOT = slotY(4) - GAP;                                                    // footer starts here
+    const NAMES = C.couple, DATE = C.dateText;                                       // "Nana & Faris", "26.12.2026"
+    const DATE_DOT = DATE.replace(/\./g, ' · ');
+    let picks = [], theme = 'love', own = [], drawing = 0;
+    const imgs = new Map();
+    const img = src => { if (!imgs.has(src)) imgs.set(src, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; })); return imgs.get(src); };
+    const fontsReady = Promise.all(["72px 'Pinyon Script'", "30px 'Cormorant Garamond'", "600 30px 'Cormorant Garamond'", "italic 500 30px 'Cormorant Garamond'", "20px 'Tenor Sans'", "20px VT323"]
+      .map(f => document.fonts?.load(f).catch(() => {}))).catch(() => {});
+
+    // --- drawing helpers ---
+    const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    function spaced(g, text, cx, y, sp) {          // centred text with letter spacing (works on every browser)
+      const chars = [...text], ws = chars.map(c => g.measureText(c).width);
+      let x = cx - (ws.reduce((a, b) => a + b, 0) + sp * (chars.length - 1)) / 2;
+      const al = g.textAlign; g.textAlign = 'left';
+      chars.forEach((c, i) => { g.fillText(c, x, y); x += ws[i] + sp; }); g.textAlign = al;
+    }
+    function heart(g, x, y, s, fill) {
+      g.save(); g.translate(x, y); g.scale(s / 32, s / 32); g.beginPath();
+      g.moveTo(0, 10); g.bezierCurveTo(0, 0, -16, -2, -16, 8); g.bezierCurveTo(-16, 18, -4, 24, 0, 30);
+      g.bezierCurveTo(4, 24, 16, 18, 16, 8); g.bezierCurveTo(16, -2, 0, 0, 0, 10); g.fillStyle = fill; g.fill(); g.restore();
+    }
+    function sparkle(g, x, y, s, fill) {
+      g.save(); g.translate(x, y); g.fillStyle = fill; g.beginPath();
+      g.moveTo(0, -s); g.quadraticCurveTo(s * .15, -s * .15, s, 0); g.quadraticCurveTo(s * .15, s * .15, 0, s);
+      g.quadraticCurveTo(-s * .15, s * .15, -s, 0); g.quadraticCurveTo(-s * .15, -s * .15, 0, -s); g.fill(); g.restore();
+    }
+    function cloud(g, x, y, s, a = 1) {
+      g.save(); g.globalAlpha = a; g.fillStyle = '#fff'; g.shadowColor = 'rgba(90,140,200,.25)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
+      g.beginPath();
+      [[0, 0, .5], [.45, -.25, .55], [.95, -.05, .5], [1.3, .15, .38], [-.35, .18, .38]].forEach(([dx, dy, r]) => { g.moveTo(x + dx * s + r * s, y + dy * s); g.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); });
+      g.rect(x - .35 * s, y, 1.65 * s, .45 * s); g.fill(); g.restore();
+    }
+    function photo(g, im, x, y, w, h, r) {
+      g.save(); rr(g, x, y, w, h, Math.max(r, .1)); g.clip();
+      if (im) { const s = Math.max(w / im.width, h / im.height), iw = im.width * s, ih = im.height * s; g.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+      else { g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(58,74,138,.35)'; g.font = "60px 'Cormorant Garamond'"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♡', x + w / 2, y + h / 2); g.textBaseline = 'alphabetic'; }
+      g.restore();
+    }
+
+    // --- the 5 themes: background, frame around each photo, names + Tunang + date ---
+    const THEMES = {
+      love: {label: 'CINTA', icon: '♥', swatch: 'linear-gradient(135deg,#f9c9d4,#f39bb1)',
+        async draw(g, ph) {
+          g.fillStyle = '#f8cdd7'; g.fillRect(0, 0, W, H);
+          g.fillStyle = 'rgba(255,255,255,.35)'; for (let x = 0; x < W; x += 36) g.fillRect(x, 0, 14, H);      // candy stripes
+          ph.forEach((im, i) => { g.fillStyle = '#fff'; rr(g, SX - 12, slotY(i) - 12, SW + 24, SH + 24, 14); g.fill(); photo(g, im, SX, slotY(i), SW, SH, 8); });
+          [[60, 60, 34], [540, 50, 26], [520, 130, 18], [80, 140, 16], [22, 700, 22], [578, 1100, 24], [20, 1500, 18], [580, 470, 16]].forEach(([x, y, s], k) => heart(g, x, y, s, k % 2 ? '#fff' : '#e64e74'));
+          g.textAlign = 'center';
+          g.fillStyle = '#c2365c'; g.font = "84px 'Pinyon Script'"; g.fillText(NAMES.replace('&', '♥'), W / 2, 130);
+          g.font = "64px 'Pinyon Script'"; g.fillText('Tunang', W / 2, FOOT + 86);
+          g.fillStyle = '#9b2b4a'; g.font = "22px 'Tenor Sans'"; spaced(g, DATE_DOT, W / 2, FOOT + 132, 6);
+          heart(g, W / 2, FOOT + 152, 30, '#e64e74');
+        }},
+      traditional: {label: 'TRADISIONAL', icon: '❖', swatch: 'linear-gradient(135deg,#3d4e93,#26325f)', fg: '#e9c46a',
+        async draw(g, ph) {
+          const bg = g.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, H * .7); bg.addColorStop(0, '#3d4e93'); bg.addColorStop(1, '#222c58');
+          g.fillStyle = bg; g.fillRect(0, 0, W, H);
+          try { const t = await img('songket-tile.svg'); g.save(); g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, W, H); g.restore(); } catch {}
+          try { const up = await img('pucuk-rebung.svg'), dn = await img('pucuk-rebung-down.svg'); for (let x = 0; x < W; x += 30) { g.drawImage(dn, x, 0, 30, 36); g.drawImage(up, x, H - 36, 30, 36); } } catch {}
+          ph.forEach((im, i) => {
+            const y = slotY(i);
+            g.fillStyle = 'rgba(30,40,80,.85)'; g.fillRect(SX - 14, y - 14, SW + 28, SH + 28);
+            g.strokeStyle = '#b8913c'; g.lineWidth = 2; g.strokeRect(SX - 14, y - 14, SW + 28, SH + 28);
+            g.strokeStyle = '#e9c46a'; g.lineWidth = 4; g.strokeRect(SX - 7, y - 7, SW + 14, SH + 14);
+            photo(g, im, SX, y, SW, SH, 0);
+            g.fillStyle = '#e9c46a'; [[SX - 14, y - 14], [SX + SW + 14, y - 14], [SX - 14, y + SH + 14], [SX + SW + 14, y + SH + 14]].forEach(([cx, cy]) => { g.save(); g.translate(cx, cy); g.rotate(Math.PI / 4); g.fillRect(-7, -7, 14, 14); g.restore(); });
+          });
+          g.textAlign = 'center'; g.fillStyle = '#e9c46a';
+          g.font = "76px 'Pinyon Script'"; g.fillText(NAMES, W / 2, 132);
+          g.font = "18px 'Tenor Sans'"; g.fillStyle = '#fbf3dc'; spaced(g, 'MAJLIS RISIK & TUNANG', W / 2, FOOT + 62, 5);
+          g.fillStyle = '#e9c46a'; g.font = "600 34px 'Cormorant Garamond'"; spaced(g, DATE_DOT, W / 2, FOOT + 110, 4);
+          g.save(); g.translate(W / 2, FOOT + 150); g.strokeStyle = '#e9c46a'; g.lineWidth = 2; g.strokeRect(-12, -12, 24, 24); g.rotate(Math.PI / 4); g.strokeRect(-12, -12, 24, 24); g.restore();
+          g.fillRect(W / 2 - 150, FOOT + 149, 120, 1.5); g.fillRect(W / 2 + 30, FOOT + 149, 120, 1.5);
+        }},
+      floral: {label: 'BUNGA', icon: '✿', swatch: 'linear-gradient(135deg,#fdf3d2,#c8d0f0)', fg: '#3a4a8a',
+        async draw(g, ph) {
+          g.fillStyle = '#fdf8e7'; g.fillRect(0, 0, W, H);
+          try { g.drawImage(await img('bg-wash.svg'), 0, 0, W, H); } catch {}
+          try {
+            const tl = await img('bg-flowers-tl.svg'), br = await img('bg-flowers-br.svg');
+            g.drawImage(tl, -30, -30, 300, 300); g.drawImage(br, W - 270, H - 270, 300, 300);
+            g.save(); g.globalAlpha = .85; g.drawImage(br, W - 150, 640, 170, 170); g.drawImage(tl, -40, 1180, 170, 170); g.restore();
+          } catch {}
+          ph.forEach((im, i) => {
+            const y = slotY(i);
+            g.save(); g.shadowColor = 'rgba(58,74,110,.2)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.fillStyle = '#fffdf6'; rr(g, SX - 10, y - 10, SW + 20, SH + 20, 18); g.fill(); g.restore();
+            photo(g, im, SX, y, SW, SH, 12);
+          });
+          g.textAlign = 'center'; g.fillStyle = '#2f3b72';
+          g.font = "80px 'Pinyon Script'"; g.fillText(NAMES, W / 2, 132);
+          g.font = "italic 500 32px 'Cormorant Garamond'"; g.fillStyle = '#5265aa'; g.fillText('Majlis Tunang', W / 2, FOOT + 74);
+          g.font = "20px 'Tenor Sans'"; g.fillStyle = '#857f69'; spaced(g, DATE_DOT, W / 2, FOOT + 118, 6);
+        }},
+      aesthetic: {label: 'ESTETIK', icon: '✦', swatch: 'linear-gradient(135deg,#efe9e1,#cfc4b6)', fg: '#2b2622',
+        async draw(g, ph) {
+          g.fillStyle = '#efe9e1'; g.fillRect(0, 0, W, H);
+          let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // same grain every time
+          for (let k = 0; k < 9000; k++) { g.fillStyle = `rgba(70,55,40,${rnd() * .07})`; g.fillRect(rnd() * W, rnd() * H, 1.5, 1.5); }
+          g.strokeStyle = '#2b2622'; g.lineWidth = 1.5; g.strokeRect(18, 18, W - 36, H - 36);
+          ph.forEach((im, i) => {
+            const y = slotY(i);
+            photo(g, im, SX, y, SW, SH, 0);
+            g.strokeStyle = '#2b2622'; g.lineWidth = 1; g.strokeRect(SX - 6, y - 6, SW + 12, SH + 12);
+          });
+          g.textAlign = 'center'; g.fillStyle = '#2b2622';
+          g.font = "italic 500 50px 'Cormorant Garamond'"; g.fillText(NAMES.toLowerCase(), W / 2, 112);
+          g.font = "16px 'Tenor Sans'"; spaced(g, '✦  TUNANG  ✦', W / 2, 150, 6);
+          g.font = "italic 500 30px 'Cormorant Garamond'"; g.fillText('and so it begins', W / 2, FOOT + 86);
+          g.font = "16px 'Tenor Sans'"; spaced(g, DATE.replace(/\./g, ' — '), W / 2, FOOT + 124, 4);
+        }},
+      cloud: {label: 'AWAN', icon: '☁', swatch: 'linear-gradient(135deg,#9fd3fb,#eef7ff)',
+        async draw(g, ph) {
+          const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#9fd3fb'); sky.addColorStop(.55, '#cfeaff'); sky.addColorStop(1, '#f2f9ff');
+          g.fillStyle = sky; g.fillRect(0, 0, W, H);
+          [[70, 190, 62, .9], [470, 110, 56, .85], [530, 790, 50, .8], [30, 1190, 58, .85], [480, 1590, 54, .8], [90, 1945, 86, 1], [450, 1965, 80, 1]].forEach(([x, y, s, a]) => cloud(g, x, y, s, a));
+          ph.forEach((im, i) => {
+            const y = slotY(i);
+            g.save(); g.shadowColor = 'rgba(60,120,190,.25)'; g.shadowBlur = 20; g.shadowOffsetY = 8; g.fillStyle = '#fff'; rr(g, SX - 12, y - 12, SW + 24, SH + 24, 30); g.fill(); g.restore();
+            photo(g, im, SX, y, SW, SH, 22);
+          });
+          [[48, 70, 18], [560, 250, 14], [24, 980, 16], [578, 1380, 18], [300, 30, 10]].forEach(([x, y, s], k) => sparkle(g, x, y, s, k % 2 ? '#fff' : '#f2cf5b'));
+          g.textAlign = 'center';
+          g.save(); g.shadowColor = 'rgba(40,100,170,.45)'; g.shadowBlur = 12; g.fillStyle = '#fff';
+          g.font = "80px 'Pinyon Script'"; g.fillText(NAMES, W / 2, 128); g.restore();
+          g.fillStyle = '#3a72b0'; g.font = "600 34px 'Cormorant Garamond'"; spaced(g, 'TUNANG', W / 2, FOOT + 66, 10);
+          g.fillStyle = '#5b8fc6'; g.font = "20px 'Tenor Sans'"; spaced(g, DATE_DOT, W / 2, FOOT + 104, 6);
+          heart(g, W / 2, FOOT + 122, 22, '#f2cf5b');
+        }}
+    };
+
+    async function draw() {
+      const my = ++drawing; await fontsReady;
+      const ph = await Promise.all([0, 1, 2, 3].map(i => { const p = own.find(o => o.id === picks[i]); return p ? img(blobUrl(p)).catch(() => null) : null; }));
+      if (my !== drawing) return;
+      const cv = $('#strip'), g = cv.getContext('2d');
+      g.save(); g.clearRect(0, 0, W, H); g.textBaseline = 'alphabetic'; await THEMES[theme].draw(g, ph); g.restore();
+    }
+    function paintPicks() {
+      const box = $('#picks'); box.innerHTML = '';
+      if (!own.length) box.innerHTML = `<div class="b-empty" style="grid-column:1/-1">Belum ada gambar anda di telefon ini. Ambil gambar di tab Kamera dahulu 📸</div>`;
+      own.forEach(p => {
+        const n = picks.indexOf(p.id), b = document.createElement('button');
+        b.className = 'pick' + (n >= 0 ? ' on' : ''); b.innerHTML = `<img src="${blobUrl(p)}" alt=""><b>${n + 1}</b>`;
+        b.onclick = () => {
+          const k = picks.indexOf(p.id);
+          if (k >= 0) picks.splice(k, 1); else if (picks.length < 4) picks.push(p.id); else { toast('Pilih 4 gambar sahaja — tekan gambar untuk buang'); return; }
+          paintPicks(); draw();
+        };
+        box.appendChild(b);
+      });
+      $('#pickCount').textContent = `${picks.length} / 4`;
+    }
+    const tbox = $('#themes');
+    Object.entries(THEMES).forEach(([k, t]) => {
+      const b = document.createElement('button'); b.className = 'theme' + (k === theme ? ' on' : ''); b.dataset.k = k;
+      b.innerHTML = `<i style="background:${t.swatch};color:${t.fg || '#fff'}">${t.icon}</i>${t.label}`;
+      b.onclick = () => { theme = k; tbox.querySelectorAll('.theme').forEach(x => x.classList.toggle('on', x.dataset.k === k)); draw(); };
+      tbox.appendChild(b);
+    });
+    $('#stripClear').onclick = () => { picks = []; paintPicks(); draw(); };
+    $('#stripDl').onclick = async () => {
+      if (picks.length < 4) { toast(`Pilih ${4 - picks.length} lagi gambar dahulu`); return; }
+      await draw();
+      const blob = await new Promise(r => $('#strip').toBlob(r, 'image/png'));
+      const name = `photobooth-nana-faris-${theme}.png`, file = new File([blob], name, {type: 'image/png'});
+      try { if (navigator.canShare?.({files: [file]})) { await navigator.share({files: [file], title: 'Photobooth Nana & Faris'}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name}); document.body.appendChild(a); a.click(); a.remove();
+      toast('Jalur photobooth dimuat turun ♡');
+    };
+    async function open() {
+      let all = [], queued = new Set();
+      try { all = (await idb('local', 'readonly', s => s.getAll())).filter(p => p.kind !== 'voice'); if (!DEMO) queued = new Set(await idb('queue', 'readonly', s => s.getAllKeys())); } catch {}
+      own = (DEMO ? all : all.filter(p => p.serverId || queued.has(p.id))).sort((a, b) => b.takenAt.localeCompare(a.takenAt));
+      picks = picks.filter(id => own.some(o => o.id === id));
+      paintPicks(); draw();
+    }
+    return {open};
+  })();
+
   /* ---------- salam ---------- */
   const S = C.salam;
   $('#qrBox').innerHTML = S.qr ? `<img src="${S.qr}" alt="QR DuitNow">` : `<div class="ph">QR DuitNow akan dikemas kini tidak lama lagi ♡</div>`;
@@ -726,7 +968,7 @@ const CONFIG = {
 
   /* ---------- start ---------- */
   const startAt = location.hash.slice(1);
-  if (['camera', 'gallery', 'salam', 'ucapan'].includes(startAt) && store.get('name', '')) go(startAt);
+  if (['camera', 'gallery', 'booth', 'salam', 'ucapan'].includes(startAt) && store.get('name', '')) go(startAt);
 })();
 </script>
 </body>
