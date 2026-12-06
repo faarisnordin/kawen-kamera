@@ -26,6 +26,10 @@ const CONFIG = {
   // How many photos each guest can take (like a roll of film).
   shotsPerGuest: 20,
 
+  // Film roll name. Change it (e.g. add -2) to give EVERY phone a fresh roll of film,
+  // e.g. after testing. One phone only: open the site with ?reset at the end of the link.
+  filmRoll: "majlis-2026-12-26",
+
   // Google Apps Script "Web app" URL (ends with /exec). See README → "Setup".
   // Leave "" for DEMO MODE: photos only stay on the phone that took them.
   scriptUrl: "https://script.google.com/macros/s/AKfycbzpYGPpcwkGLsHgLcnZjDVS5qGKHT9djlI2xAv-l-uyaqG5kv-aYiyMm3dURtQT5Y0j6g/exec",
@@ -331,7 +335,13 @@ const CONFIG = {
   /* ---------- camera ---------- */
   const video = $('#video');
   let stream = null, facing = 'environment';
-  const shotsLeft = () => Math.max(0, C.shotsPerGuest - store.get('used', 0));
+  const USED = 'used_' + C.filmRoll;
+  if (new URLSearchParams(location.search).has('reset')) {          // ?reset → fresh roll on this phone
+    store.set(USED, 0);
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => toast(`Filem baru dimuatkan: ${C.shotsPerGuest} keping`, 3200), 300);
+  }
+  const shotsLeft = () => Math.max(0, C.shotsPerGuest - store.get(USED, 0));
   const paintLeft = () => {
     const n = shotsLeft();
     $('#left').textContent = String(n).padStart(2, '0');
@@ -409,7 +419,7 @@ const CONFIG = {
     const cv = develop(); if (!cv) return;
     $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
     clickSound(); navigator.vibrate?.(30);
-    store.set('used', store.get('used', 0) + 1); paintLeft();
+    store.set(USED, store.get(USED, 0) + 1); paintLeft();
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86));
     const item = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), kind: 'photo', name: guest(), mime: 'image/jpeg', blob, takenAt: new Date().toISOString()};
     showLast(URL.createObjectURL(blob), 'wait');
