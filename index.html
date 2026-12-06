@@ -98,13 +98,20 @@ const CONFIG = {
 
   /* ---------- camera (disposable camera body) ---------- */
   #camera{padding-top:18px}
-  .cam{width:min(400px,100%);background:linear-gradient(170deg,#2f2b29,var(--body));border-radius:28px;padding:16px 16px 20px;box-shadow:0 22px 44px rgba(38,35,33,.35),inset 0 1px 0 rgba(255,255,255,.08);position:relative}
-  .cam-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#d9cfc6}
+  /* frosted "liquid glass" body: lets the watercolour page show through */
+  .cam{width:min(400px,100%);border-radius:30px;padding:16px 16px 20px;position:relative;isolation:isolate;
+    background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,rgba(214,221,246,.32));
+    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+    border:1px solid rgba(255,255,255,.7);
+    box-shadow:0 20px 44px rgba(58,74,138,.18),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(58,74,138,.08),inset 0 0 22px rgba(255,255,255,.35)}
+  .cam::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+    background:radial-gradient(120% 60% at 10% 0%,rgba(255,255,255,.55),transparent 55%)}
+  .cam-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:var(--brown)}
   .cam-brand{font:400 10px/1 'Tenor Sans',sans-serif;letter-spacing:.3em}
-  .counter{display:flex;align-items:center;gap:8px;background:#141211;border-radius:8px;padding:4px 10px;box-shadow:inset 0 0 0 1px #3d3835}
+  .counter{display:flex;align-items:center;gap:8px;background:rgba(24,28,52,.8);border-radius:9px;padding:4px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 4px 10px rgba(58,74,138,.15)}
   .counter b{font:400 30px/1 VT323,monospace;color:var(--amber);text-shadow:0 0 8px rgba(255,138,30,.6);min-width:2ch;text-align:right}
-  .counter small{font:400 9px/1.1 'Tenor Sans',sans-serif;letter-spacing:.15em;color:#a39a92}
-  .viewfinder{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#0d0c0b;box-shadow:inset 0 0 0 3px #11100f}
+  .counter small{font:400 9px/1.1 'Tenor Sans',sans-serif;letter-spacing:.15em;color:#c7cbe0}
+  .viewfinder{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#0d0c0b;box-shadow:0 0 0 1px rgba(255,255,255,.75),0 6px 16px rgba(30,38,80,.22)}
   .viewfinder video{width:100%;height:100%;object-fit:cover;display:block}
   .viewfinder video.mirror{transform:scaleX(-1)}
   .vf-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#d9cfc6;font-size:17px}
@@ -118,12 +125,12 @@ const CONFIG = {
   @keyframes flash{0%{opacity:.95}100%{opacity:0}}
   .cam-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:18px}
   .shutter{width:76px;height:76px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#8fa0e0,var(--mauve-dk));
-    box-shadow:0 0 0 5px #3a3532,0 0 0 7px #4a4441,0 8px 18px rgba(0,0,0,.4);transition:transform .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    box-shadow:0 0 0 5px rgba(255,255,255,.6),0 0 0 6.5px rgba(58,74,138,.18),0 8px 18px rgba(58,74,138,.3);transition:transform .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .shutter:active{transform:scale(.92)}
   .shutter[disabled]{filter:grayscale(1) brightness(.6)}
-  .icon-btn{justify-self:center;width:48px;height:48px;border-radius:50%;border:0;background:#3a3532;color:#e8ded5;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .icon-btn{justify-self:center;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.45);color:var(--mauve-dk);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 4px 10px rgba(58,74,138,.12);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .icon-btn svg{width:22px;height:22px}
-  .last{justify-self:center;width:52px;height:52px;border-radius:8px;overflow:hidden;background:#3a3532;position:relative;border:2px solid #f5efe8;cursor:pointer;padding:0}
+  .last{justify-self:center;width:52px;height:52px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.4);position:relative;border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 10px rgba(58,74,138,.15);cursor:pointer;padding:0}
   .last img{width:100%;height:100%;object-fit:cover;display:block;animation:develop 2.4s ease-out}
   @keyframes develop{0%{filter:brightness(2.2) sepia(1) blur(3px)}100%{filter:none}}
   .last .st{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 sans-serif;color:#fff;background:var(--soft)}
