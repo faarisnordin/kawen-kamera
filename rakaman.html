@@ -66,10 +66,10 @@
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
   .head{text-align:center;margin-bottom:18px}
   .head h1{margin:4px 0 0;font:400 clamp(40px,11vw,54px)/1.05 'Pinyon Script',cursive;color:var(--brown)}
-  .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .stat{border-radius:16px;padding:8px 14px;text-align:center;min-width:92px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:400px;margin:10px auto 0}
+  .stat{border-radius:16px;padding:8px 6px;text-align:center;min-width:0}
   .stat b{display:block;font:400 28px/1 VT323,monospace;color:var(--mauve-dk)}
-  .stat small{font:400 9px/1.4 'Tenor Sans',sans-serif;letter-spacing:.2em;color:var(--soft)}
+  .stat small{display:block;font:400 8px/1.4 'Tenor Sans',sans-serif;letter-spacing:.14em;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
   .search{flex:1 1 180px;display:flex;align-items:center;gap:8px;border-radius:999px;padding:0 14px;height:44px}
   .search svg{width:16px;height:16px;color:var(--soft);flex:none}
