@@ -20,4 +20,5 @@ Guests scan the QR code on their table, enter their name, and get **20 shots**. 
 - Photos go to the Google Drive folder set in `PHOTO_FOLDER_ID` in the script (now **Gambar Majlis Nana & Faris** in My Drive). You can rename or move that folder freely.
 - Voice wishes go to `Kawen Kamera/Ucapan Suara`. This folder is private, so only you can open the files.
 - Every upload is logged in the sheet's **Log** tab. To hide a photo from the gallery, type `TIDAK` in its **Papar** column.
+- **Remove photos from the phone:** on the camera page, hold the **Kamera** tab for 5 seconds. The camera flies into a dustbin and the **Tong Sampah** page (`padam.html`) opens. Enter the same passkey as Peti Ucapan, tap the photos to remove, then press **Padam**. They disappear from the guests' gallery and go to Google Drive's Bin, where you can restore them for 30 days. This needs the updated `google-apps-script.gs` pasted into your Apps Script and redeployed (Deploy → Manage deployments → Edit → New version).
 - Each phone keeps its own shot count. The count is stored on that phone.

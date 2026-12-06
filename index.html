@@ -271,6 +271,21 @@ const CONFIG = {
   nav button svg{width:22px;height:22px}
   nav button.on{color:var(--mauve-dk)}
   nav button.on svg{transform:translateY(-1px)}
+  /* secret: hold the Kamera tab 5 s → the camera is thrown into a dustbin → padam.html */
+  nav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+  #navCam::before{content:'';position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-28px 0 0 -20px;border-radius:50%;opacity:0;pointer-events:none;
+    background:conic-gradient(var(--mauve) calc(var(--hold,0) * 1turn),rgba(82,101,170,.15) 0);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+  #navCam.holding::before{opacity:1}
+  #navCam.holding svg{transform:scale(calc(1 + var(--hold,0) * .25));animation:camShake calc(.5s - var(--hold,0) * .4s) linear infinite}
+  @keyframes camShake{25%{translate:-1px 0;rotate:-6deg}75%{translate:1px 0;rotate:6deg}}
+  .bin-fx{position:fixed;inset:0;z-index:150;background:rgba(36,40,72,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:auto}
+  .bin-fx .bin{position:absolute;left:50%;top:56%;width:130px;margin-left:-65px;overflow:visible;transform-origin:50% 100%}
+  .bin-fx .lid{transform-box:view-box;transform-origin:22px 34px}
+  .bin-fx .fly{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:radial-gradient(circle at 35% 30%,#8fa0e0,var(--mauve-dk));box-shadow:0 0 0 3px #fff,0 10px 22px rgba(0,0,0,.3)}
+  .bin-fx .fly svg{width:26px;height:26px}
+  .bin-fx .cap{position:absolute;left:0;right:0;top:calc(56% + 170px);text-align:center;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.3em;color:#fff;opacity:0}
   .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + var(--safe-b));transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;
     font:400 11px/1.3 'Tenor Sans',sans-serif;letter-spacing:.12em;max-width:calc(100% - 32px);text-align:center;animation:fadeUp .25s}
   /* ---------- entrance: carved songket doors ---------- */
@@ -551,7 +566,7 @@ const CONFIG = {
 <button class="music-btn hidden" id="musicBtn" aria-label="Muzik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
 
 <nav id="nav" class="hidden">
-  <button data-go="camera" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg>Kamera</button>
+  <button data-go="camera" class="on" id="navCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg>Kamera</button>
   <button data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Galeri</button>
   <button data-go="salam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg>Salam</button>
   <button data-go="ucapan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ucapan</button>
@@ -1136,6 +1151,69 @@ const CONFIG = {
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cas.addEventListener(ev, cancel));
     cas.addEventListener('contextmenu', e => e.preventDefault());
+  })();
+
+  /* ---------- secret: hold the Kamera tab for 5 seconds → camera thrown in the bin → padam.html ---------- */
+  (() => {
+    const btn = $('#navCam'), HOLD = 5000;
+    let t = 0, raf = 0, t0 = 0, buzz = 0, swallow = false;
+    const cancel = () => { clearTimeout(t); clearInterval(buzz); cancelAnimationFrame(raf); btn.classList.remove('holding'); btn.style.removeProperty('--hold'); };
+    btn.addEventListener('pointerdown', () => {
+      cancel(); swallow = false; t0 = performance.now(); btn.classList.add('holding');
+      const tick = () => { btn.style.setProperty('--hold', Math.min(1, (performance.now() - t0) / HOLD).toFixed(3)); raf = requestAnimationFrame(tick); };
+      tick();
+      buzz = setInterval(() => navigator.vibrate?.(12), 1000);
+      t = setTimeout(() => { const r = btn.querySelector('svg').getBoundingClientRect(); cancel(); swallow = true; throwAway(r); }, HOLD);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, cancel));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+    // the finger lifting after the hold must not count as a normal tap
+    btn.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false; } }, true);
+
+    async function throwAway(from) {
+      navigator.vibrate?.([40, 60, 40]);
+      stopCamera();
+      const fx = document.createElement('div'); fx.className = 'bin-fx';
+      fx.innerHTML = `
+        <svg class="bin" viewBox="0 0 130 160" aria-hidden="true">
+          <defs><linearGradient id="binG" x1="0" x2="1"><stop offset="0" stop-color="#5265aa"/><stop offset=".5" stop-color="#8fa0e0"/><stop offset="1" stop-color="#3a4a8a"/></linearGradient></defs>
+          <ellipse cx="65" cy="154" rx="46" ry="6" fill="rgba(0,0,0,.25)"/>
+          <path d="M18 44h94l-9 104a8 8 0 0 1-8 7H35a8 8 0 0 1-8-7z" fill="url(#binG)"/>
+          <path d="M44 60l3 80M65 60v80M86 60l-3 80" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+          <g class="lid"><rect x="10" y="30" width="110" height="12" rx="6" fill="#f2cf5b"/><path d="M50 30v-7a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v7" fill="none" stroke="#f2cf5b" stroke-width="6"/></g>
+        </svg>
+        <div class="fly">${btn.querySelector('svg').outerHTML}</div>
+        <div class="cap">MEMBUANG…</div>`;
+      document.body.appendChild(fx);
+      const bin = fx.querySelector('.bin'), lid = fx.querySelector('.lid'), fly = fx.querySelector('.fly');
+      const wait = a => a.finished.catch(() => {});
+      fx.animate([{opacity: 0}, {opacity: 1}], {duration: 250, fill: 'both'});
+      fx.querySelector('.cap').animate([{opacity: 0}, {opacity: .85}], {duration: 400, delay: 300, fill: 'both'});
+      await wait(bin.animate([{transform: 'translateY(60px) scale(.6)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'both'}));
+      await wait(lid.animate([{transform: 'rotate(0)'}, {transform: 'rotate(-48deg)'}], {duration: 240, easing: 'ease-out', fill: 'forwards'}));
+      // fly along a curve from the tab to the bin's mouth, spinning and shrinking
+      const b = bin.getBoundingClientRect();
+      const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
+      const x2 = b.left + b.width / 2, y2 = b.top + b.height * .3;
+      const x1 = (x0 + x2) / 2 + (x0 < x2 ? -60 : 60), y1 = Math.min(y0, y2) - 220;
+      const frames = [];
+      for (let i = 0; i <= 20; i++) {
+        const s = i / 20, u = 1 - s;
+        const x = u * u * x0 + 2 * u * s * x1 + s * s * x2, y = u * u * y0 + 2 * u * s * y1 + s * s * y2;
+        frames.push({transform: `translate(${x}px,${y}px) rotate(${-540 * s}deg) scale(${(1 + Math.sin(s * Math.PI) * .45) * (1 - s * .55)})`, opacity: s > .9 ? 0 : 1});
+      }
+      await wait(fly.animate(frames, {duration: 900, easing: 'cubic-bezier(.45,0,.7,1)', fill: 'forwards'}));
+      navigator.vibrate?.(30);
+      lid.animate([{transform: 'rotate(-48deg)'}, {transform: 'rotate(6deg)'}, {transform: 'rotate(0)'}], {duration: 260, fill: 'forwards'});
+      await wait(bin.animate([{transform: 'rotate(0)'}, {transform: 'rotate(-7deg)'}, {transform: 'rotate(5deg)'}, {transform: 'rotate(-2deg)'}, {transform: 'rotate(0)'}], {duration: 520, delay: 120}));
+      location.href = 'padam.html';
+    }
+    // coming back with the browser's Back button: clear the bin and carry on
+    addEventListener('pageshow', e => {
+      if (!e.persisted) return;
+      document.querySelectorAll('.bin-fx').forEach(x => x.remove());
+      if ($('#camera').classList.contains('on')) startCamera();
+    });
   })();
 
   /* ---------- background music ---------- */

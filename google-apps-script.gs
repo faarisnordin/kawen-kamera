@@ -19,6 +19,7 @@
        "Ucapan Suara"   → every voice wish (PRIVATE — only you can open them)
    - Every upload is logged as a row in the "Log" tab of this sheet.
    - To HIDE a photo from the gallery, type TIDAK in its "Papar" column.
+     Or use the secret page padam.html (hold the Kamera tab 5 s): it does the same and moves the file to Drive's Bin.
 
    If you edit this script later: Deploy → Manage deployments → ✏ Edit
    → Version: "New version" → Deploy (the URL stays the same).
@@ -72,9 +73,9 @@ function clean_(s, n) {
 // leave it '' here and type the real passkey only in your Apps Script copy.
 const VOICE_KEY = '';
 
-// Secret page: list the voice wishes / send one recording back. Only with the right passkey.
-// Too many wrong tries locks the page for 15 minutes.
-function voices_(b) {
+// Checks the passkey. Too many wrong tries locks both secret pages for 15 minutes.
+// Returns an error response, or null when the key is right.
+function badKey_(b) {
   const cache = CacheService.getScriptCache();
   const bad = Number(cache.get('badkey') || 0);
   if (bad >= 10) return json_({ok: false, error: 'locked'});
@@ -82,6 +83,41 @@ function voices_(b) {
     cache.put('badkey', String(bad + 1), 900);
     return json_({ok: false, error: 'key'});
   }
+  return null;
+}
+
+// Secret page padam.html: list every guest photo / remove some from the gallery.
+// Removing = "TIDAK" in the Papar column + the file goes to Drive's Bin (restorable there for 30 days).
+function photos_(b) {
+  const no = badKey_(b); if (no) return no;
+  const sh = sheet_();
+  const rows = sh.getDataRange().getValues();
+  if (b.action === 'photos') {
+    const photos = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (r[2] !== 'Gambar' || !r[4] || String(r[5]).toUpperCase() === 'TIDAK') continue;
+      photos.push({id: r[4], name: r[1], time: new Date(r[0]).toISOString(),
+        thumb: 'https://drive.google.com/thumbnail?id=' + r[4] + '&sz=w400'});
+    }
+    return json_({ok: true, photos: photos.reverse()});
+  }
+  const ids = new Set((Array.isArray(b.ids) ? b.ids : []).map(String).slice(0, 200));
+  let done = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (r[2] !== 'Gambar' || !ids.has(String(r[4]))) continue;   // only files logged as guest photos
+    sh.getRange(i + 1, 6).setValue('TIDAK');
+    try { DriveApp.getFileById(r[4]).setTrashed(true); } catch (e) {}
+    done++;
+  }
+  CacheService.getScriptCache().remove('list');
+  return json_({ok: true, deleted: done});
+}
+
+// Secret page: list the voice wishes / send one recording back. Only with the right passkey.
+function voices_(b) {
+  const no = badKey_(b); if (no) return no;
   const rows = sheet_().getDataRange().getValues().slice(1).filter(r => r[2] === 'Suara' && r[4]);
   if (b.action === 'voices') {
     return json_({ok: true, voices: rows.map(r => ({
@@ -98,6 +134,7 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
     if (b.action === 'voices' || b.action === 'voice') return voices_(b);
+    if (b.action === 'photos' || b.action === 'delete') return photos_(b);
     const kind = b.kind === 'voice' ? 'voice' : 'photo';
     const mime = String(b.mime || '').split(';')[0];
     if (!ALLOWED.test(mime)) return json_({ok: false, error: 'type'});
