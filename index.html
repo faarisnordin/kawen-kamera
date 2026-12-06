@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fbf5f2">
+<!-- Google Drive only serves the guest photos when no referrer is sent -->
+<meta name="referrer" content="no-referrer">
 <title>Kamera Majlis · Nana &amp; Faris</title>
 <meta name="description" content="Kamera pakai buang digital untuk tetamu Majlis Risik & Tunang Nana & Faris.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +28,7 @@ const CONFIG = {
 
   // Google Apps Script "Web app" URL (ends with /exec). See README → "Setup".
   // Leave "" for DEMO MODE: photos only stay on the phone that took them.
-  scriptUrl: "",
+  scriptUrl: "https://script.google.com/macros/s/AKfycbzpYGPpcwkGLsHgLcnZjDVS5qGKHT9djlI2xAv-l-uyaqG5kv-aYiyMm3dURtQT5Y0j6g/exec",
 
   // Duit salam page. Upload your DuitNow QR image (e.g. "duitnow.png") and fill the details.
   salam: {
