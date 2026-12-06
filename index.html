@@ -415,7 +415,7 @@ const CONFIG = {
       </g>
       <!-- monogram -->
       <circle cx="150" cy="168" r="60" fill="url(#caHalo)"/>
-      <text x="150" y="182" text-anchor="middle" font-family="Pinyon Script, cursive" font-size="42" fill="url(#caGold)" id="caMono">N&amp;F</text>
+      <text x="150" y="183" text-anchor="middle" fill="url(#caGold)" id="caMono" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="500" font-size="46"><tspan>N</tspan><tspan font-family="Pinyon Script, cursive" font-style="normal" font-weight="400" font-size="30" dx="5" dy="-3">&amp;</tspan><tspan dx="5" dy="3">F</tspan></text>
       <text x="150" y="278" text-anchor="middle" font-family="Tenor Sans, sans-serif" font-size="9" letter-spacing="3" fill="#fbf3dc" opacity=".9">TUNANG · 26.12.2026</text>
       <!-- little disposable camera -->
       <g transform="translate(150 336) scale(.9)"><g class="ca-cam">
@@ -584,7 +584,7 @@ const CONFIG = {
   /* ---------- fill in names / settings ---------- */
   $('#evName').textContent = `${C.event} · ${C.dateText}`;
   $('#names').textContent = C.couple;
-  $('#caMono').textContent = initials;
+  { const [a, b] = initials.split('&'), t = $('#caMono').children; t[0].textContent = a; t[2].textContent = b; }
 
   // flowers OUTSIDE the arch, travelling round it (bottom-left → over the top → bottom-right), each one spinning
   (() => {
