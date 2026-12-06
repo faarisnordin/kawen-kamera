@@ -187,6 +187,10 @@ const CONFIG = {
     transform:rotate(var(--r,0deg));transition:transform .2s}
   .shot:active{transform:scale(.97)}
   .shot.pending img{animation:develop 2.4s ease-out}
+  .shot.developing img{visibility:hidden}
+  .shot.developing::before{content:'Gambar sedang diproses…';position:absolute;left:7px;right:7px;top:7px;aspect-ratio:3/4;display:grid;place-items:center;padding:10px;text-align:center;
+    font:italic 500 14px/1.3 'Cormorant Garamond',serif;color:var(--soft);background:linear-gradient(135deg,#fbf3d6,#efe2b4);border-radius:2px;animation:softPulse 1.6s ease-in-out infinite alternate}
+  @keyframes softPulse{to{opacity:.55}}
   .shot.pending span{color:var(--mauve-dk)}
   .shot img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--blush)}
   .shot span{position:absolute;left:8px;right:8px;bottom:6px;font:500 14px/1.2 'Cormorant Garamond',serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -722,7 +726,7 @@ const CONFIG = {
     $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
     clickSound(); navigator.vibrate?.(30);
     store.set(USED, store.get(USED, 0) + 1); paintLeft();
-    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86));
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .8));   // smaller file → quicker upload on mobile data
     const item = {id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), kind: 'photo', name: guest(), mime: 'image/jpeg', blob, takenAt: new Date().toISOString()};
     showLast(URL.createObjectURL(blob), 'wait');
     // keep our own copy so the gallery shows it instantly (no waiting for Google / Drive thumbnails)
@@ -767,7 +771,7 @@ const CONFIG = {
     try {
       for (;;) {
         const items = await idb('queue', 'readonly', s => s.getAll());
-        $('#queueMsg').textContent = items.length ? `MENGHANTAR ${items.length} GAMBAR…` : '';
+        $('#queueMsg').textContent = items.length ? `MENGHANTAR ${items.length} GAMBAR… JANGAN TUTUP LAMAN INI` : '';
         if (!items.length) break;
         const it = items[0];
         try {
@@ -785,6 +789,10 @@ const CONFIG = {
     } finally { pumping = false; }
   }
   addEventListener('online', pump);
+  // iPhone pauses pages in the background: carry on sending the moment the guest is back on the site
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pump(); });
+  addEventListener('pageshow', pump);
+  addEventListener('focus', pump);
   pump();
 
   /* ---------- gallery ---------- */
@@ -813,6 +821,17 @@ const CONFIG = {
       b.className = 'shot' + (p.pending ? ' pending' : ''); b.style.setProperty('--r', ((i * 37 % 7) - 3) * .6 + 'deg');
       b.innerHTML = `<img loading="lazy" src="${p.thumb}" alt=""><span></span>`;
       b.querySelector('span').textContent = (p.name || 'Tetamu') + (p.pending ? ' · menghantar…' : '');
+      // a brand-new Drive file has no preview for a minute: try Drive's other link, then a soft placeholder + retry
+      if (p.id) {
+        const im = b.querySelector('img'); let tries = 0;
+        im.onerror = () => {
+          tries++;
+          if (tries === 1) { im.src = `https://lh3.googleusercontent.com/d/${p.id}=w600`; return; }
+          b.classList.add('developing');
+          if (tries < 8) setTimeout(() => { im.src = p.thumb + '&r=' + tries; }, 8000);
+        };
+        im.onload = () => b.classList.remove('developing');
+      }
       b.addEventListener('click', () => openLightbox(p));
       grid.appendChild(b);
     });
