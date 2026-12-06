@@ -68,9 +68,36 @@ function clean_(s, n) {
   return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 }
 
+// Passkey for the secret recordings page (rakaman.html). This GitHub repo is public, so
+// leave it '' here and type the real passkey only in your Apps Script copy.
+const VOICE_KEY = '';
+
+// Secret page: list the voice wishes / send one recording back. Only with the right passkey.
+// Too many wrong tries locks the page for 15 minutes.
+function voices_(b) {
+  const cache = CacheService.getScriptCache();
+  const bad = Number(cache.get('badkey') || 0);
+  if (bad >= 10) return json_({ok: false, error: 'locked'});
+  if (!VOICE_KEY || String(b.key || '') !== VOICE_KEY) {
+    cache.put('badkey', String(bad + 1), 900);
+    return json_({ok: false, error: 'key'});
+  }
+  const rows = sheet_().getDataRange().getValues().slice(1).filter(r => r[2] === 'Suara' && r[4]);
+  if (b.action === 'voices') {
+    return json_({ok: true, voices: rows.map(r => ({
+      id: r[4], name: r[1], time: new Date(r[0]).toISOString(), file: r[3]
+    })).reverse()});
+  }
+  const row = rows.find(r => r[4] === b.id);                // only files logged as voice wishes
+  if (!row) return json_({ok: false, error: 'notfound'});
+  const blob = DriveApp.getFileById(row[4]).getBlob();
+  return json_({ok: true, mime: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes())});
+}
+
 function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
+    if (b.action === 'voices' || b.action === 'voice') return voices_(b);
     const kind = b.kind === 'voice' ? 'voice' : 'photo';
     const mime = String(b.mime || '').split(';')[0];
     if (!ALLOWED.test(mime)) return json_({ok: false, error: 'type'});

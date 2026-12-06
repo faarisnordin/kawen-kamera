@@ -172,6 +172,10 @@ const CONFIG = {
   .cassette{width:min(340px,100%);margin:6px 0 20px}
   .cassette svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 22px rgba(42,54,110,.3))}
   .reel{transform-box:fill-box;transform-origin:center}
+  .cassette{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .cassette svg{transition:transform .2s}
+  .cassette.holding svg{transform:scale(calc(1 - var(--hold,0) * .05));filter:drop-shadow(0 14px 22px rgba(42,54,110,.3)) brightness(calc(1 + var(--hold,0) * .18))}
+  .cassette.holding .reel{animation:spin calc(1.6s - var(--hold,0) * 1.3s) linear infinite}
   .cassette.spin .reel{animation:spin 1.6s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .rec-time{font:400 34px/1 VT323,monospace;color:var(--mauve-dk);margin-bottom:14px;letter-spacing:.05em}
@@ -619,6 +623,22 @@ const CONFIG = {
     }
   }
   recUI('idle');
+
+  /* ---------- secret: hold the tape for 5 seconds → recordings page (rakaman.html) ---------- */
+  (() => {
+    const cas = $('#cassette'), HOLD = 5000;
+    let t = 0, raf = 0, t0 = 0;
+    const cancel = () => { clearTimeout(t); cancelAnimationFrame(raf); cas.classList.remove('holding'); cas.style.removeProperty('--hold'); };
+    cas.addEventListener('pointerdown', e => {
+      if (rec && rec.state === 'recording') return;
+      cancel(); t0 = performance.now(); cas.classList.add('holding');
+      const tick = () => { cas.style.setProperty('--hold', Math.min(1, (performance.now() - t0) / HOLD).toFixed(3)); raf = requestAnimationFrame(tick); };
+      tick();
+      t = setTimeout(() => { cancel(); navigator.vibrate?.([40, 60, 40]); location.href = 'rakaman.html'; }, HOLD);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cas.addEventListener(ev, cancel));
+    cas.addEventListener('contextmenu', e => e.preventDefault());
+  })();
 
   /* ---------- start ---------- */
   const startAt = location.hash.slice(1);
