@@ -777,16 +777,25 @@ const CONFIG = {
     const body = JSON.stringify({kind: item.kind, name: item.name, mime: item.mime, takenAt: item.takenAt, data: await toBase64(item.blob)});
     const r = await fetch(C.scriptUrl, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body});
     const j = await r.json();
-    if (!j.ok) throw new Error(j.error || 'upload failed');
+    if (!j.ok) {
+      const err = new Error(j.error || 'upload failed');
+      err.permanent = j.error === 'type' || j.error === 'size';   // the server will never accept this file: don't retry it
+      throw err;
+    }
     return j;
   }
+  // "MENGHANTAR 2 GAMBAR & 1 UCAPAN" — counts photos and voice wishes separately
+  const queueLabel = items => {
+    const ph = items.filter(i => i.kind === 'photo').length, vo = items.length - ph;
+    return [ph && `${ph} GAMBAR`, vo && `${vo} UCAPAN`].filter(Boolean).join(' & ');
+  };
   let pumping = false;
   async function pump() {
     if (pumping || DEMO) return; pumping = true;
     try {
       for (;;) {
         const items = await idb('queue', 'readonly', s => s.getAll());
-        $('#queueMsg').textContent = items.length ? `MENGHANTAR ${items.length} GAMBAR… JANGAN TUTUP LAMAN INI` : '';
+        $('#queueMsg').textContent = items.length ? `MENGHANTAR ${queueLabel(items)}… JANGAN TUTUP LAMAN INI` : '';
         if (!items.length) break;
         const it = items[0];
         try {
@@ -799,7 +808,17 @@ const CONFIG = {
             if ($('#gallery').classList.contains('on')) renderGallery();
           }
         }
-        catch { $('#queueMsg').textContent = `${items.length} BELUM DIHANTAR · AKAN CUBA LAGI`; await new Promise(r => setTimeout(r, 6000)); }
+        catch (err) {
+          if (err && err.permanent) {
+            // rejected for good (wrong type / too big): drop it so it can't block everything queued after it
+            await idb('queue', 'readwrite', s => s.delete(it.id));
+            if (it.kind === 'photo') await idb('local', 'readwrite', s => s.delete(it.id));
+            toast(it.kind === 'photo' ? '1 gambar tidak dapat dihantar dan telah dibuang.' : 'Ucapan suara tidak dapat dihantar. Sila rakam semula.', 4000);
+            continue;
+          }
+          $('#queueMsg').textContent = `${queueLabel(items)} BELUM DIHANTAR · AKAN CUBA LAGI`;
+          await new Promise(r => setTimeout(r, 6000));
+        }
       }
     } finally { pumping = false; }
   }
