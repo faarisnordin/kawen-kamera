@@ -1119,8 +1119,8 @@ const CONFIG = {
 
   /* ---------- voice wishes ---------- */
   let rec = null, chunks = [], voiceBlob = null, timer = 0, startedAt = 0;
-  // mp4 first: it's what iPhones record best, and it plays back everywhere (the couple will listen on a phone)
-  const pickMime = () => ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(m => window.MediaRecorder?.isTypeSupported?.(m)) || '';
+  // webm first + small pieces every 250 ms: tested on iPhone. (mp4 recorded in one piece came back EMPTY on iPhone.)
+  const pickMime = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(m => window.MediaRecorder?.isTypeSupported?.(m)) || '';
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function recUI(state) {
     const row = $('#recRow'); row.innerHTML = '';
@@ -1140,14 +1140,15 @@ const CONFIG = {
       const mime = pickMime();
       rec = new MediaRecorder(s, mime ? {mimeType: mime} : undefined); chunks = [];
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-      rec.onstop = () => {
+      rec.onstop = async () => {
         s.getTracks().forEach(t => t.stop()); clearInterval(timer);
-        voiceBlob = new Blob(chunks, {type: rec.mimeType || mime || 'audio/mp4'});
+        await new Promise(r => setTimeout(r, 150));        // Safari can hand over the last piece just after "stop"
+        voiceBlob = new Blob(chunks, {type: rec.mimeType || mime || 'audio/webm'});
         if (!voiceBlob.size) { voiceBlob = null; $('#recTime').textContent = '00:00'; recUI('idle'); toast('Rakaman tidak berjaya. Sila cuba rakam semula.', 3500); return; }
         $('#playback').src = URL.createObjectURL(voiceBlob);
         recUI('ready');
       };
-      rec.start(); startedAt = Date.now(); recUI('rec');       // one piece at the end: the most reliable way on iPhone
+      rec.start(250); startedAt = Date.now(); recUI('rec');
       timer = setInterval(() => {
         const sec = (Date.now() - startedAt) / 1000;
         $('#recTime').textContent = fmt(sec);
