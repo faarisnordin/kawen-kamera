@@ -248,7 +248,7 @@ const CONFIG = {
     box-shadow:0 12px 28px rgba(58,74,138,.12)}
   .b-title{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font:400 10px/1.4 'Tenor Sans',sans-serif;letter-spacing:.22em;color:var(--soft)}
   .b-title b{color:var(--mauve-dk);font-weight:400}
-  .themes{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+  .themes{display:flex;gap:10px;overflow-x:auto;padding:7px 7px 8px;margin:-5px -7px -2px;scrollbar-width:none}   /* room for the selected ring, which would otherwise be clipped */
   .themes::-webkit-scrollbar{display:none}
   .theme{flex:none;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;
     font:400 9px/1 'Tenor Sans',sans-serif;letter-spacing:.14em;color:var(--soft);-webkit-tap-highlight-color:transparent}
@@ -872,14 +872,28 @@ const CONFIG = {
     $('#galCount').textContent = `${photos.length} GAMBAR`;
     $('#galEmpty').classList.toggle('hidden', photos.length > 0);
   }
+  // Google's list of photos still in the gallery. listOk = we have a real answer (so a photo of ours
+  // that's missing from it was deleted on padam.html, not just a bad connection).
+  let listOk = false, listing = null;
+  function fetchList() {
+    return listing ||= (async () => {
+      try {
+        const j = await (await fetch(C.scriptUrl + '?action=list&t=' + Date.now())).json();
+        if (j.ok) { serverPhotos = j.photos || []; listOk = true; galLoaded = Date.now(); return true; }
+      } catch {}
+      return false;
+    })().finally(() => { listing = null; });
+  }
+  // one of this phone's own photos that's still in the gallery (or still sending / only just sent)
+  function stillShown(p) {
+    if (DEMO || !p.serverId || !listOk || Date.now() - (p.sentAt || 0) < 120000) return true;
+    return serverPhotos.some(s => s.id === p.serverId);
+  }
   async function loadGallery(force) {
     renderGallery();                                   // instant: what we already have
     if (DEMO || (!force && Date.now() - galLoaded < 15000)) return;
     galLoaded = Date.now();
-    try {
-      const r = await fetch(C.scriptUrl + '?action=list&t=' + Date.now());
-      serverPhotos = (await r.json()).photos || [];
-    } catch { toast('Galeri tidak dapat dimuat. Cuba lagi.'); }
+    if (!(await fetchList())) toast('Galeri tidak dapat dimuat. Cuba lagi.');
     renderGallery();
   }
   $('#refreshBtn').addEventListener('click', () => loadGallery(true));
@@ -1084,7 +1098,9 @@ const CONFIG = {
     async function open() {
       let all = [], queued = new Set();
       try { all = (await idb('local', 'readonly', s => s.getAll())).filter(p => p.kind !== 'voice'); if (!DEMO) queued = new Set(await idb('queue', 'readonly', s => s.getAllKeys())); } catch {}
-      own = (DEMO ? all : all.filter(p => p.serverId || queued.has(p.id))).sort((a, b) => b.takenAt.localeCompare(a.takenAt));
+      // skip photos the couple deleted on padam.html (check Google's list first, unless we just did)
+      if (!DEMO && Date.now() - galLoaded > 15000) await Promise.race([fetchList(), new Promise(r => setTimeout(r, 4000))]);
+      own = (DEMO ? all : all.filter(p => (p.serverId || queued.has(p.id)) && stillShown(p))).sort((a, b) => b.takenAt.localeCompare(a.takenAt));
       picks = picks.filter(id => own.some(o => o.id === id));
       paintPicks(); draw();
     }

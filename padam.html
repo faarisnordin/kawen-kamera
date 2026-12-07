@@ -182,6 +182,19 @@
   const toast = (m, ms = 2600) => { document.querySelectorAll('.toast').forEach(t => t.remove());
     const t = Object.assign(document.createElement('div'), {className: 'toast', textContent: m}); document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const api = async body => { const r = await fetch(SCRIPT_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)}); return r.json(); };
+  // Deleted photos taken on THIS phone: also drop the phone's own copies, so Galeri and Photobooth stop showing them.
+  // (Same database as index.html; the upgrade step matches it in case this page opens it first.)
+  function forgetOnPhone(ids) {
+    try {
+      const r = indexedDB.open('kawen-kamera', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('queue', {keyPath: 'id'}); r.result.createObjectStore('local', {keyPath: 'id'}); };
+      r.onsuccess = () => {
+        const tx = r.result.transaction('local', 'readwrite'), s = tx.objectStore('local');
+        s.getAll().onsuccess = e => e.target.result.forEach(p => { if (p.serverId && ids.includes(p.serverId)) s.delete(p.id); });
+        tx.oncomplete = () => r.result.close();
+      };
+    } catch {}
+  }
   const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
   const ZOOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>';
 
@@ -297,6 +310,7 @@
     try {
       const j = await api({action: 'delete', key, ids});
       if (!j.ok) { toast(j.error === 'key' ? 'Kata laluan tamat. Sila masuk semula.' : 'Tidak berjaya. Cuba lagi.'); if (j.error === 'key') $('#lockBtn').click(); return; }
+      forgetOnPhone(ids);
       await flyIntoBin(ids);
       photos = photos.filter(p => !ids.includes(p.id)); sel.clear(); render();
       toast(`${j.deleted} gambar dibuang ♡`);
