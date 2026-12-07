@@ -137,7 +137,7 @@
     <div class="kicker">Urus Galeri</div>
     <h1>Tong Sampah</h1>
     <p>Masukkan kata laluan untuk membuang gambar daripada galeri.</p>
-    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="msg" id="msg"></div>
     <div class="pad" id="pad"></div>
   </section>
@@ -200,9 +200,9 @@
   function press(k) {
     if (busy || k === '') return;
     $('#msg').textContent = ''; $('#msg').className = 'msg';
-    entry = k === 'del' ? entry.slice(0, -1) : (entry + k).slice(0, 4);
+    entry = k === 'del' ? entry.slice(0, -1) : (entry + k).slice(0, 6);
     paintDots(); navigator.vibrate?.(8);
-    if (entry.length === 4) tryKey(entry);
+    if (entry.length === 6) tryKey(entry);
   }
   async function tryKey(k) {
     busy = true; $('#msg').className = 'msg wait'; $('#msg').textContent = 'Membuka…';

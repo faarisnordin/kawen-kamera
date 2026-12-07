@@ -69,16 +69,17 @@ function clean_(s, n) {
   return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 }
 
-// Passkey for the secret recordings page (rakaman.html). This GitHub repo is public, so
+// Passkey for the secret pages (rakaman.html + padam.html): exactly 6 digits, e.g. '483920'. This GitHub repo is public, so
 // leave it '' here and type the real passkey only in your Apps Script copy.
 const VOICE_KEY = '';
 
-// Checks the passkey. Too many wrong tries locks both secret pages for 15 minutes.
+// Checks the passkey. 30 wrong tries locks both secret pages for 15 minutes
+// (a 6-digit key would take about a year to guess).
 // Returns an error response, or null when the key is right.
 function badKey_(b) {
   const cache = CacheService.getScriptCache();
   const bad = Number(cache.get('badkey') || 0);
-  if (bad >= 10) return json_({ok: false, error: 'locked'});
+  if (bad >= 30) return json_({ok: false, error: 'locked'});
   if (!VOICE_KEY || String(b.key || '') !== VOICE_KEY) {
     cache.put('badkey', String(bad + 1), 900);
     return json_({ok: false, error: 'key'});
