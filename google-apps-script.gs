@@ -49,6 +49,17 @@ function sniffAudio_(bytes) {
   return '';
 }
 
+// Uploads the server turned down go in a "Ralat" tab (Google hides script logs for guests), so we can see why.
+function logReject_(kind, why, said, n, bytes) {
+  try {
+    const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+    const sh = ss.getSheetByName('Ralat') || ss.insertSheet('Ralat');
+    if (!sh.getLastRow()) sh.appendRow(['Masa', 'Jenis', 'Sebab', 'Label telefon', 'Saiz (bait)', '16 bait pertama']);
+    const head = bytes ? Array.from(bytes.slice(0, 16)).map(x => ('0' + (x & 255).toString(16)).slice(-2)).join(' ') : '';
+    sh.appendRow([new Date(), kind, why, said || '(kosong)', n, head]);
+  } catch (e) {}
+}
+
 function sheet_() {
   const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
@@ -152,14 +163,14 @@ function doPost(e) {
     const said = String(b.mime || '').split(';')[0].trim().toLowerCase();
     const bytes = Utilities.base64Decode(String(b.data || ''));
     if (!bytes.length || bytes.length > MAX_BYTES) {
-      console.log('Rejected ' + kind + ': size ' + bytes.length + ' bytes (' + said + ')');   // shows under Executions
+      logReject_(kind, 'size', said, bytes.length);
       return json_({ok: false, error: 'size', detail: bytes.length});
     }
     // Phones label voice recordings in different ways (iPhone can say video/mp4, or nothing at all),
     // so for voice wishes trust what the file actually is.
     const mime = kind === 'voice' ? (sniffAudio_(bytes) || said) : said;
     if (kind === 'photo' ? !PHOTO_TYPES.test(mime) : !VOICE_TYPES.test(mime)) {
-      console.log('Rejected ' + kind + ': type "' + said + '", ' + bytes.length + ' bytes');
+      logReject_(kind, 'type', said, bytes.length, bytes);
       return json_({ok: false, error: 'type', detail: said});
     }
 
