@@ -35,7 +35,19 @@ const SHEET_NAME = 'Log';
 const HEADERS = ['Masa', 'Nama', 'Jenis', 'Fail', 'FileId', 'Papar'];
 const ROOT_FOLDER = 'Kawen Kamera';
 const MAX_BYTES = 12 * 1024 * 1024;          // 12 MB per upload
-const ALLOWED = /^(image\/(jpeg|png|webp)|audio\/(webm|mp4|mpeg|ogg|aac|x-m4a))/;
+const PHOTO_TYPES = /^image\/(jpeg|png|webp)$/;
+const VOICE_TYPES = /^(audio|video)\/(webm|mp4|mpeg|ogg|aac|x-m4a|m4a|wav|x-wav|quicktime|3gpp)$/;
+
+// What kind of audio file this really is, from its first bytes ('' if unknown).
+function sniffAudio_(bytes) {
+  const u = i => bytes[i] & 255;
+  if (u(0) === 0x1a && u(1) === 0x45 && u(2) === 0xdf && u(3) === 0xa3) return 'audio/webm';
+  if (bytes.length > 8 && String.fromCharCode(u(4), u(5), u(6), u(7)) === 'ftyp') return 'audio/mp4';
+  if (String.fromCharCode(u(0), u(1), u(2), u(3)) === 'OggS') return 'audio/ogg';
+  if (String.fromCharCode(u(0), u(1), u(2), u(3)) === 'RIFF') return 'audio/wav';
+  if (String.fromCharCode(u(0), u(1), u(2)) === 'ID3' || (u(0) === 0xff && (u(1) & 0xe0) === 0xe0)) return 'audio/mpeg';
+  return '';
+}
 
 function sheet_() {
   const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
@@ -137,16 +149,27 @@ function doPost(e) {
     if (b.action === 'voices' || b.action === 'voice') return voices_(b);
     if (b.action === 'photos' || b.action === 'delete') return photos_(b);
     const kind = b.kind === 'voice' ? 'voice' : 'photo';
-    const mime = String(b.mime || '').split(';')[0];
-    if (!ALLOWED.test(mime)) return json_({ok: false, error: 'type'});
+    const said = String(b.mime || '').split(';')[0].trim().toLowerCase();
     const bytes = Utilities.base64Decode(String(b.data || ''));
-    if (!bytes.length || bytes.length > MAX_BYTES) return json_({ok: false, error: 'size'});
+    if (!bytes.length || bytes.length > MAX_BYTES) {
+      console.log('Rejected ' + kind + ': size ' + bytes.length + ' bytes (' + said + ')');   // shows under Executions
+      return json_({ok: false, error: 'size', detail: bytes.length});
+    }
+    // Phones label voice recordings in different ways (iPhone can say video/mp4, or nothing at all),
+    // so for voice wishes trust what the file actually is.
+    const mime = kind === 'voice' ? (sniffAudio_(bytes) || said) : said;
+    if (kind === 'photo' ? !PHOTO_TYPES.test(mime) : !VOICE_TYPES.test(mime)) {
+      console.log('Rejected ' + kind + ': type "' + said + '", ' + bytes.length + ' bytes');
+      return json_({ok: false, error: 'type', detail: said});
+    }
 
     const name = clean_(b.name, 40) || 'Tetamu';
     const when = new Date();
     const stamp = Utilities.formatDate(when, 'Asia/Kuala_Lumpur', 'yyyyMMdd-HHmmss');
     const ext = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/webm': 'webm', 'audio/mp4': 'm4a',
-                 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/aac': 'aac', 'audio/x-m4a': 'm4a'}[mime] || 'bin';
+                 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/aac': 'aac', 'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a',
+                 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/3gpp': '3gp', 'video/mp4': 'm4a', 'video/webm': 'webm',
+                 'video/quicktime': 'mov', 'video/3gpp': '3gp'}[mime] || 'bin';
     const fileName = stamp + ' - ' + name.replace(/[\\/:*?"|]/g, '') + '.' + ext;
 
     const dest = kind === 'photo'

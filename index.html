@@ -1119,7 +1119,8 @@ const CONFIG = {
 
   /* ---------- voice wishes ---------- */
   let rec = null, chunks = [], voiceBlob = null, timer = 0, startedAt = 0;
-  const pickMime = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(m => window.MediaRecorder?.isTypeSupported?.(m)) || '';
+  // mp4 first: it's what iPhones record best, and it plays back everywhere (the couple will listen on a phone)
+  const pickMime = () => ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(m => window.MediaRecorder?.isTypeSupported?.(m)) || '';
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function recUI(state) {
     const row = $('#recRow'); row.innerHTML = '';
@@ -1141,11 +1142,12 @@ const CONFIG = {
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
       rec.onstop = () => {
         s.getTracks().forEach(t => t.stop()); clearInterval(timer);
-        voiceBlob = new Blob(chunks, {type: rec.mimeType || mime || 'audio/webm'});
+        voiceBlob = new Blob(chunks, {type: rec.mimeType || mime || 'audio/mp4'});
+        if (!voiceBlob.size) { voiceBlob = null; $('#recTime').textContent = '00:00'; recUI('idle'); toast('Rakaman tidak berjaya. Sila cuba rakam semula.', 3500); return; }
         $('#playback').src = URL.createObjectURL(voiceBlob);
         recUI('ready');
       };
-      rec.start(250); startedAt = Date.now(); recUI('rec');
+      rec.start(); startedAt = Date.now(); recUI('rec');       // one piece at the end: the most reliable way on iPhone
       timer = setInterval(() => {
         const sec = (Date.now() - startedAt) / 1000;
         $('#recTime').textContent = fmt(sec);
@@ -1165,9 +1167,11 @@ const CONFIG = {
       if (!DEMO) await upload(item);
       $('#voiceDone').classList.remove('hidden'); voiceBlob = null; $('#recTime').textContent = '00:00'; recUI('idle');
       toast(DEMO ? 'Mod demo: ucapan tidak dihantar' : 'Ucapan dihantar ♡');
-    } catch {
+    } catch (err) {
+      voiceBlob = null; $('#recTime').textContent = '00:00'; recUI('idle');
+      if (err && err.permanent) { toast('Ucapan suara tidak dapat dihantar. Sila rakam semula.', 4000); return; }
       if (!DEMO) { await idb('queue', 'readwrite', s => s.put(item)); pump(); }
-      toast('Talian lemah — ucapan akan dihantar secara automatik.'); recUI('idle');
+      toast('Talian lemah — ucapan akan dihantar secara automatik.');
     }
   }
   recUI('idle');
